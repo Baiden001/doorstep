@@ -106,6 +106,12 @@ legend{font-weight:500;font-size:15px;margin-bottom:10px;padding:0}
 .err{color:#d23b2e;font-size:14px}
 .go{width:100%}
 .done{display:none;gap:14px}.done.on{display:grid}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.okbox{display:flex;gap:14px;align-items:flex-start}.okbox svg{flex:none;margin-top:2px}
+.okt{font-weight:500;font-size:18px}.okt b{font-family:'Krona One',sans-serif;font-weight:400;letter-spacing:.02em}
+.oks{color:var(--mute);font-size:15px;margin-top:4px}
+.done.fail .okbox svg circle{fill:#f5b84a}
+.go[disabled]{opacity:.6;cursor:progress}
 .sum{background:var(--panel);border-radius:14px;padding:16px 18px;white-space:pre-wrap;font-size:15px}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
 .wa{background:#25D366;border-color:#25D366;color:#06301a}
@@ -179,7 +185,7 @@ footer a{color:var(--ink);font-weight:500;white-space:nowrap}
 <section class="band facts" style="padding-block:36px">
 <div class="wrap">
 <div><b>We come to you</b><p>Home, office or wherever your car is parked.</p></div>
-<div><b>Book in minutes</b><p>Send your booking on WhatsApp and we confirm.</p></div>
+<div><b>Book in minutes</b><p>Book online and we confirm on WhatsApp.</p></div>
 <div><b>Launch pricing</b><p>Special prices for a limited time.</p></div>
 </div>
 </section>
@@ -195,7 +201,7 @@ footer a{color:var(--ink);font-weight:500;white-space:nowrap}
 <div class="wrap">
 <div class="side">
 <h2>Book your wash</h2>
-<p>Fill in the slip and send it to us on WhatsApp. We reply to confirm your time and price.</p>
+<p>Fill in the slip and tap Book. We get your booking straight away and reply on WhatsApp to confirm your time and price.</p>
 <ol class="steps">
 <li><b>01</b><span>Choose a package, a day and a place.</span></li>
 <li><b>02</b><span>We arrive at the agreed time.</span></li>
@@ -238,12 +244,13 @@ footer a{color:var(--ink);font-weight:500;white-space:nowrap}
 </fieldset>
 <label>Anything else? <small>Optional</small><textarea id="nt"></textarea></label>
 <p class="err" id="err" role="alert"></p>
-<button class="btn go" type="submit">Prepare my booking</button>
+<label class="hp" aria-hidden="true">Website<input id="hp" name="website" tabindex="-1" autocomplete="off"></label>
+<button class="btn go" type="submit" id="go">Book my wash</button>
 <div class="done" id="done" aria-live="polite">
-<p style="font-weight:500">Your booking message is ready. Send it to us on WhatsApp to book.</p>
+<div class="okbox" id="okbox"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--aqua)"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#06303a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><p class="okt" id="okt"></p><p class="oks" id="oks"></p></div></div>
 <div class="sum" id="sum"></div>
-<div class="acts"><a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn out" type="button" id="cp">Copy message</button></div>
-<p class="note" style="margin:0">If WhatsApp doesn't open, copy the message and send it to 055 838 7768, or call us.</p>
+<div class="acts"><a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn out" type="button" id="cp">Copy message</button><button class="btn out" type="button" id="again" hidden>Make another booking</button></div>
+<p class="note" id="dn" style="margin:0"></p>
 </div>
 </form>
 </div>
@@ -264,7 +271,7 @@ footer a{color:var(--ink);font-weight:500;white-space:nowrap}
 <h2 id="ph-t">Privacy policy</h2><p>Last updated 3 December 2026</p>
 <h3>Who we are</h3><p>DoorStep Shine is a mobile car wash. You can reach us on 055 838 7768 by phone or WhatsApp.</p>
 <h3>What we collect</h3><ul><li>Your name and phone number.</li><li>Where your car will be: the pin you set on the map (its coordinates and nearest address), any landmark or directions, and a GhanaPost GPS address if you add one.</li><li>Your vehicle type, chosen package, preferred day and time, and any notes.</li><li>Messages you send us on WhatsApp or by phone.</li></ul>
-<h3>How this website handles your details</h3><p>The booking form does not store or send anything by itself. It prepares a message on your device, and your details only reach us when you choose to send that message on WhatsApp. If you use \"Use my current location\", your browser asks your permission first, and your position is used only to place the pin. The map is provided by OpenStreetMap, and place searches and address lookups are sent to OpenStreetMap's Nominatim service. The site loads its fonts from Google, and the site's host may record standard technical data such as your IP address.</p>
+<h3>How this website handles your details</h3><p>When you tap Book, the details in the form, including your map pin, are sent to our booking system so we can see and manage your booking. They are stored securely and only DoorStep Shine staff can see them. You can also choose to send the same details to us on WhatsApp. If you use "Use my current location", your browser asks your permission first, and your position is used only to place the pin. The map is provided by OpenStreetMap, and place searches and address lookups are sent to OpenStreetMap's Nominatim service. The site loads its fonts from Google, and the site's host may record standard technical data such as your IP address.</p>
 <h3>How we use your details</h3><ul><li>To confirm and carry out your booking and find your car.</li><li>To contact you about your booking, including changes or delays.</li><li>To keep basic records of the work we do.</li></ul><p>We only send you offers if you agree to receive them.</p>
 <h3>Sharing</h3><p>We do not sell your details. We share them only with the team members doing your wash, or where the law requires it. Messages sent on WhatsApp are also handled under WhatsApp's own privacy policy.</p>
 <h3>How long we keep them</h3><p>We keep booking details for as long as we need them to provide the service and keep proper records, then delete them.</p>
@@ -302,17 +309,43 @@ $('pk').addEventListener('click',e=>{const a=e.target.closest('a[data-k]');if(!a
 const t=new Date();$('dt').min=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
 const nice=v=>{const[y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});};
 let msg='';
-$('f').addEventListener('submit',e=>{
+$('f').addEventListener('submit',async e=>{
  e.preventDefault();
  const v={pk:(document.querySelector('input[name=pk]:checked')||{}).value,veh:(document.querySelector('input[name=veh]:checked')||{}).value,nm:$('nm').value.trim(),ph:$('ph').value.trim(),dt:$('dt').value,tm:$('tm').value,loc:$('loc').value.trim(),plc:(document.querySelector('input[name=plc]:checked')||{}).value,gps:$('gps').value.trim().toUpperCase(),lm:$('lm').value.trim(),nt:$('nt').value.trim()};
  const miss=[['nm','your name'],['ph','your phone number'],['dt','a day'],['tm','a time'],['loc','your location on the map']].filter(([k])=>!v[k]);
  if(miss.length){$('err').textContent='Please add '+miss.map(m=>m[1]).join(', ')+'.';($(miss[0][0]).type==='hidden'?$('q'):$(miss[0][0])).focus();$('done').classList.remove('on');return;}
  $('err').textContent='';
- msg=`Hello DoorStep Shine, I'd like to book a wash.\n\nPackage: ${v.pk}\nVehicle: ${v.veh}\nDay: ${nice(v.dt)}\nTime: ${v.tm}\nLocation (${v.plc}): ${addrText}\nMap pin: https://www.google.com/maps?q=${pos.lat.toFixed(6)},${pos.lng.toFixed(6)}`+(v.lm?`\nDirections: ${v.lm}`:'')+(v.gps?`\nGhanaPost GPS: ${v.gps}`:'')+`\nName: ${v.nm}\nPhone: ${v.ph}`+(v.nt?`\nNotes: ${v.nt}`:'');
+ const base=`Package: ${v.pk}\nVehicle: ${v.veh}\nDay: ${nice(v.dt)}\nTime: ${v.tm}\nLocation (${v.plc}): ${addrText}\nMap pin: https://www.google.com/maps?q=${pos.lat.toFixed(6)},${pos.lng.toFixed(6)}`+(v.lm?`\nDirections: ${v.lm}`:'')+(v.gps?`\nGhanaPost GPS: ${v.gps}`:'')+`\nName: ${v.nm}\nPhone: ${v.ph}`+(v.nt?`\nNotes: ${v.nt}`:'');
+ const go=$('go');go.disabled=true;go.textContent='Booking…';
+ let ref='',failMsg='';
+ try{
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),15000);
+  const r=await fetch('/api/bookings',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,body:JSON.stringify({package:v.pk,vehicle:v.veh,name:v.nm,phone:v.ph,day:v.dt,slot:v.tm,place:v.plc,address:addrText,lat:pos.lat,lng:pos.lng,landmark:v.lm,gps:v.gps,notes:v.nt,website:$('hp').value})});
+  clearTimeout(to);
+  const j=await r.json().catch(()=>({}));
+  if(r.ok&&j.ref)ref=j.ref;
+  else if(r.status===400&&j.error){$('err').textContent=j.error;go.disabled=false;go.textContent='Book my wash';return;}
+  else failMsg=j.error||'';
+ }catch(_){}
+ go.disabled=false;go.textContent='Book my wash';
+ const d=$('done');
+ if(ref){
+  msg=`Hello DoorStep Shine, I just booked a wash on your website.\n\nBooking ref: ${ref}\n`+base;
+  $('okt').innerHTML='Booking received. Your reference is <b>'+ref+'</b>';
+  $('oks').textContent="We'll message you on WhatsApp shortly to confirm your time and price.";
+  $('dn').textContent='Want a faster reply? Send your booking on WhatsApp too, then drop your location pin in the chat.';
+  d.classList.remove('fail');go.hidden=true;$('again').hidden=false;
+ }else{
+  msg=`Hello DoorStep Shine, I'd like to book a wash.\n\n`+base;
+  $('okt').textContent='Almost done: send your booking on WhatsApp';
+  $('oks').textContent="We couldn't save your booking online"+(failMsg?' ('+failMsg+')':'')+". Tap Send on WhatsApp and we'll confirm.";
+  $('dn').textContent="If WhatsApp doesn't open, copy the message and send it to 055 838 7768, or call us.";
+  d.classList.add('fail');
+ }
  $('sum').textContent=msg;
  $('wa').href='https://wa.me/233558387768?text='+encodeURIComponent(msg);
- $('done').classList.add('on');
- $('done').scrollIntoView({block:'nearest'});
+ d.classList.add('on');
+ d.scrollIntoView({block:'nearest',behavior:'smooth'});
 });
 
 // ---------- map pin picker ----------
@@ -354,6 +387,7 @@ const route=()=>{const h=location.hash.slice(1);for(const id of ['privacy','term
 addEventListener('hashchange',route);route();
 for(const d of document.querySelectorAll('.doc'))d.addEventListener('click',e=>{if(e.target===d)location.hash='book';});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.doc.on'))location.hash='book';});
+$('again').addEventListener('click',()=>{for(const id of ['nt','lm','gps'])$(id).value='';$('done').classList.remove('on');$('go').hidden=false;$('again').hidden=true;$('book').scrollIntoView({behavior:'smooth'});});
 $('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(msg);$('cp').textContent='Copied';}catch(_){$('cp').textContent='Select the text above to copy';}setTimeout(()=>{$('cp').textContent='Copy message';},2500);});
 }
 </script>

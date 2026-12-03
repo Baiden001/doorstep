@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Bookings · DoorStep Shine</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Krona+One&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#0c0e10);--card:light-dark(#ffffff,#15191c);--ink:light-dark(#111111,#f2f4f6);--mute:light-dark(#5a6270,#a9b2bd);--line:light-dark(#e3e7eb,#262b30);--teal:light-dark(#0A7F8F,#22D3EE);--aqua:#22D3EE;--new:light-dark(#0A7F8F,#22D3EE);--conf:light-dark(#1f7a3a,#5ad07d);--done:light-dark(#6b7280,#9aa3ad);--canc:light-dark(#c0392b,#ff7b6b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 'Outfit',system-ui,sans-serif}
+h1,h2{margin:0;font-weight:400}
+p{margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:var(--ink);color:var(--card);font-weight:500;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.out{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:15px}
+.btn.wa{background:#25D366;border-color:#25D366;color:#06301a}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.chip:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo b{font:400 14px 'Krona One',sans-serif}.logo b span{color:var(--teal)}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+#login form{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:32px 24px;width:100%;max-width:380px;display:grid;gap:18px}
+#login h1{font:400 22px 'Krona One',sans-serif}
+label{display:grid;gap:6px;font-weight:500;font-size:15px}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:64px;resize:vertical}
+.err{color:var(--canc);font-size:14px;min-height:1em}
+/* app */
+#app{display:none}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{max-width:1100px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bar .r{display:flex;gap:8px;align-items:center}
+.live{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--conf)}
+.live.off i{background:var(--canc)}
+@media(max-width:520px){.bar .logo b,.live span{display:none}.bar .r{gap:6px}}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stat b{display:block;font:400 26px 'Krona One',sans-serif;line-height:1.2}
+.stat span{font-size:14px;color:var(--mute)}
+.stat.hl b{color:var(--teal)}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.chip em{font-style:normal;opacity:.7;margin-left:4px}
+.search{flex:1 1 220px;max-width:340px}
+.group{margin-top:26px}
+.group h2{font:400 15px 'Krona One',sans-serif;color:var(--mute);margin-bottom:10px;display:flex;gap:10px;align-items:baseline}
+.group h2 small{font:400 14px 'Outfit',sans-serif}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px;align-content:start}
+.card[data-s=new]{border-left-color:var(--new)}
+.card[data-s=confirmed]{border-left-color:var(--conf)}
+.card[data-s=done]{border-left-color:var(--done);opacity:.85}
+.card[data-s=cancelled]{border-left-color:var(--canc);opacity:.7}
+.card.fresh{animation:pop 2.4s ease-out}
+@keyframes pop{0%{box-shadow:0 0 0 4px var(--aqua)}100%{box-shadow:0 0 0 0 transparent}}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.who b{font-size:18px;font-weight:500;display:block}
+.who a{color:var(--teal);text-decoration:none;font-weight:500}
+.pill{font-size:13px;font-weight:500;padding:3px 10px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.pill.new{color:var(--new)}.pill.confirmed{color:var(--conf)}.pill.done{color:var(--done)}.pill.cancelled{color:var(--canc)}
+.meta{display:grid;gap:4px;font-size:15px}
+.meta div{display:flex;gap:8px}
+.meta dt{color:var(--mute);flex:none;width:78px}
+.meta dd{margin:0}
+.where{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:15px;display:grid;gap:4px}
+.where a{color:var(--teal);font-weight:500}
+.ref{font:400 12px 'Krona One',sans-serif;color:var(--mute);letter-spacing:.03em}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.edit{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px}
+.edit label{font-size:13px;color:var(--mute);font-weight:400;gap:4px}
+.money{position:relative}.money span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:14px}.money input{padding-left:42px}
+.saved{font-size:13px;color:var(--conf);height:1em}
+.empty{padding:60px 16px;text-align:center;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--card);padding:12px 18px;border-radius:999px;font-weight:500;transition:transform .3s;z-index:9;max-width:calc(100% - 32px)}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.del{background:none;border:0;color:var(--mute);font-size:14px;text-decoration:underline;cursor:pointer;padding:6px 0;justify-self:start}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="login">
+<form id="lf">
+<a class="logo" href="/"><svg width="40" height="40" aria-hidden="true"><image href="/favicon.svg" width="40" height="40"/></svg><b>DOORSTEP <span>SHINE</span></b></a>
+<h1>Bookings</h1>
+<label>Admin password<input id="pw" type="password" autocomplete="current-password" required></label>
+<p class="err" id="lerr" role="alert"></p>
+<button class="btn" type="submit">Sign in</button>
+</form>
+</section>
+
+<div id="app">
+<header><div class="bar">
+<a class="logo" href="/"><svg width="32" height="32" aria-hidden="true"><image href="/favicon.svg" width="32" height="32"/></svg><b>DOORSTEP <span>SHINE</span></b></a>
+<div class="r">
+<span class="live" id="live"><i></i><span>Live</span></span>
+<button class="btn out sm" id="csv" type="button">Export CSV</button>
+<button class="btn out sm" id="out" type="button">Sign out</button>
+</div>
+</div></header>
+<main>
+<div class="stats">
+<div class="stat hl"><b id="sNew">0</b><span>New, need confirming</span></div>
+<div class="stat"><b id="sToday">0</b><span>Washes today</span></div>
+<div class="stat"><b id="sUp">0</b><span>Upcoming confirmed</span></div>
+<div class="stat"><b id="sRev">GH₵0</b><span>Done this month</span></div>
+</div>
+<div class="tools">
+<div class="chips" id="filters" role="group" aria-label="Show"></div>
+<input class="search" id="q" type="search" placeholder="Search name, phone, ref, area…" aria-label="Search bookings">
+</div>
+<div id="out-list"></div>
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SLOT_ORDER=['Morning','Midday','Afternoon'];
+const STATUS_LABEL={new:'New',confirmed:'Confirmed',done:'Done',cancelled:'Cancelled'};
+const FILTERS=[['active','To do'],['new','New'],['confirmed','Confirmed'],['today','Today'],['done','Done'],['cancelled','Cancelled'],['all','All']];
+let all=[],filter='active',known=null,timer=0,baseTitle=document.title;
+
+const api=async(path,opt={})=>{
+ const r=await fetch(path,{...opt,headers:{'Content-Type':'application/json',...(opt.headers||{})},credentials:'same-origin'});
+ const j=await r.json().catch(()=>({}));
+ if(r.status===401){showLogin();throw new Error(j.error||'Please sign in.');}
+ if(!r.ok)throw new Error(j.error||('Error '+r.status));
+ return j;
+};
+const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),3200);};
+
+// ---------- dates ----------
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>iso(new Date());
+const addDays=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n));};
+const dayLabel=s=>{const t=today();if(s===t)return'Today';if(s===addDays(t,1))return'Tomorrow';if(s===addDays(t,-1))return'Yesterday';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});};
+const ago=s=>{const m=Math.round((Date.now()-new Date(s))/6e4);if(m<1)return'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<24)return h+' h ago';return new Date(s).toLocaleDateString('en-GB',{day:'numeric',month:'short'});};
+const slotRank=s=>{const i=SLOT_ORDER.findIndex(x=>s.startsWith(x));return i<0?9:i;};
+const cedi=n=>'GH₵'+Number(n).toLocaleString('en-GH',{maximumFractionDigits:2});
+
+// Ghana numbers: 024 123 4567 -> 233241234567
+const waNum=p=>{let d=String(p).replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.length===10&&d.startsWith('0'))d='233'+d.slice(1);if(d.length===9)d='233'+d;return d;};
+const confirmMsg=b=>`Hello ${b.name.split(' ')[0]}, this is DoorStep Shine. Your ${b.package} for your ${b.vehicle.toLowerCase()} is confirmed for ${dayLabel(b.day).replace(/^(Today|Tomorrow)$/,m=>m.toLowerCase())}, ${b.slot.toLowerCase()}`+(b.price!=null?`. Price: ${cedi(b.price)}`:'')+`. Booking ref ${b.ref}. We'll message you when we're on our way. Thank you!`;
+
+// ---------- auth ----------
+function showLogin(){clearInterval(timer);$('app').style.display='none';$('login').style.display='grid';setTimeout(()=>$('pw').focus(),50);}
+function showApp(){$('login').style.display='none';$('app').style.display='block';load();clearInterval(timer);timer=setInterval(load,30000);}
+$('lf').addEventListener('submit',async e=>{
+ e.preventDefault();$('lerr').textContent='';
+ try{await api('/api/session',{method:'POST',body:JSON.stringify({password:$('pw').value})});$('pw').value='';showApp();}
+ catch(err){$('lerr').textContent=err.message;}
+});
+$('out').addEventListener('click',async()=>{try{await api('/api/session',{method:'DELETE'});}catch(_){}known=null;all=[];showLogin();});
+
+// ---------- data ----------
+async function load(){
+ try{
+  const {bookings}=await api('/api/bookings');
+  const fresh=known?bookings.filter(b=>!known.has(b.ref)):[];
+  known=new Set(bookings.map(b=>b.ref));
+  all=bookings;
+  $('live').classList.remove('off');$('live').lastChild.textContent='Live';
+  render(new Set(fresh.map(b=>b.ref)));
+  if(fresh.length){toast(fresh.length===1?`New booking from ${fresh[0].name}`:`${fresh.length} new bookings`);ding();}
+ }catch(err){
+  if($('app').style.display!=='none'){$('live').classList.add('off');$('live').lastChild.textContent='Offline, retrying';}
+ }
+}
+let actx;
+function ding(){try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=880;g.gain.setValueAtTime(.001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.25,actx.currentTime+.02);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.6);o.start();o.stop(actx.currentTime+.6);if(navigator.vibrate)navigator.vibrate(200);}catch(_){}}
+
+function matches(b){
+ const t=today();
+ if(filter==='active'&&!(b.status==='new'||b.status==='confirmed'))return false;
+ if(filter==='today'&&!(b.day===t&&b.status!=='cancelled'))return false;
+ if(['new','confirmed','done','cancelled'].includes(filter)&&b.status!==filter)return false;
+ const q=$('q').value.trim().toLowerCase();
+ if(q){const hay=[b.ref,b.name,b.phone,b.address,b.landmark,b.gps,b.notes,b.package,b.vehicle,b.adminNote].join(' ').toLowerCase();if(!q.split(/\s+/).every(w=>hay.includes(w)))return false;}
+ return true;
+}
+
+function render(freshRefs=new Set()){
+ const t=today(),month=t.slice(0,7);
+ const nNew=all.filter(b=>b.status==='new').length;
+ $('sNew').textContent=nNew;
+ $('sToday').textContent=all.filter(b=>b.day===t&&(b.status==='new'||b.status==='confirmed'||b.status==='done')).length;
+ $('sUp').textContent=all.filter(b=>b.status==='confirmed'&&b.day>=t).length;
+ $('sRev').textContent=cedi(all.filter(b=>b.status==='done'&&b.day.startsWith(month)).reduce((s,b)=>s+(+b.price||0),0));
+ document.title=(nNew?`(${nNew}) `:'')+baseTitle;
+
+ const counts={active:0,new:0,confirmed:0,today:0,done:0,cancelled:0,all:all.length};
+ for(const b of all){counts[b.status]++;if(b.status==='new'||b.status==='confirmed')counts.active++;if(b.day===t&&b.status!=='cancelled')counts.today++;}
+ $('filters').innerHTML=FILTERS.map(([k,l])=>`<button type="button" class="chip" data-f="${k}" aria-pressed="${k===filter}">${l}<em>${counts[k]}</em></button>`).join('');
+
+ const rows=all.filter(matches);
+ if(!rows.length){$('out-list').innerHTML=`<p class="empty">${all.length?'No bookings match.':'No bookings yet. New bookings from the website appear here automatically.'}</p>`;return;}
+ const pastFirst=filter==='done'||filter==='cancelled'||filter==='all';
+ rows.sort((a,b)=>(pastFirst?b.day.localeCompare(a.day):a.day.localeCompare(b.day))||slotRank(a.slot)-slotRank(b.slot)||a.createdAt.localeCompare(b.createdAt));
+ const groups=new Map();
+ for(const b of rows){
+  const k=(!pastFirst&&b.day<t)?'overdue':b.day;
+  if(!groups.has(k))groups.set(k,[]);groups.get(k).push(b);
+ }
+ $('out-list').innerHTML=[...groups].map(([k,list])=>`<section class="group"><h2>${k==='overdue'?'Past day, still open':esc(dayLabel(k))}<small>${list.length} booking${list.length>1?'s':''}</small></h2><div class="list">${list.map(b=>card(b,freshRefs.has(b.ref))).join('')}</div></section>`).join('');
+}
+
+function card(b,fresh){
+ const map=b.lat!=null?`https://www.google.com/maps?q=${b.lat},${b.lng}`:`https://www.google.com/maps/search/${encodeURIComponent(b.address)}`;
+ const nav=b.lat!=null?`https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}`:map;
+ const wa=`https://wa.me/${waNum(b.phone)}?text=${encodeURIComponent(confirmMsg(b))}`;
+ const st=b.status;
+ const next=st==='new'?`<button class="btn sm" data-act="status" data-v="confirmed">Mark confirmed</button>`:st==='confirmed'?`<button class="btn sm" data-act="status" data-v="done">Mark done</button>`:`<button class="btn out sm" data-act="status" data-v="${st==='done'?'confirmed':'new'}">Reopen</button>`;
+ return `<article class="card${fresh?' fresh':''}" data-s="${st}" data-ref="${esc(b.ref)}">
+<div class="top"><div class="who"><b>${esc(b.name)}</b><a href="tel:${esc(b.phone.replace(/[^\d+]/g,''))}">${esc(b.phone)}</a></div><span class="pill ${st}">${STATUS_LABEL[st]}</span></div>
+<dl class="meta">
+<div><dt>Package</dt><dd>${esc(b.package)}</dd></div>
+<div><dt>Vehicle</dt><dd>${esc(b.vehicle)}</dd></div>
+<div><dt>When</dt><dd>${esc(dayLabel(b.day))}, ${esc(b.slot)}</dd></div>
+${b.notes?`<div><dt>Notes</dt><dd>${esc(b.notes)}</dd></div>`:''}
+</dl>
+<div class="where"><span>${esc(b.place)} · ${esc(b.address)}</span>${b.landmark?`<span>${esc(b.landmark)}</span>`:''}${b.gps?`<span>GPS: ${esc(b.gps)}</span>`:''}<span><a href="${map}" target="_blank" rel="noopener">Open map</a> · <a href="${nav}" target="_blank" rel="noopener">Directions</a></span></div>
+<div class="edit">
+<label>Price<span class="money"><span>GH₵</span><input type="number" inputmode="decimal" min="0" step="1" data-f="price" value="${b.price??''}" placeholder="0"></span></label>
+<label>Team note<input data-f="adminNote" value="${esc(b.adminNote)}" placeholder="Only you see this"></label>
+</div>
+<div class="acts">
+<a class="btn wa sm" href="${wa}" target="_blank" rel="noopener">WhatsApp ${st==='new'?'confirm':''}</a>
+${next}
+${st==='new'||st==='confirmed'?`<button class="btn out sm" data-act="status" data-v="cancelled">Cancel</button>`:''}
+</div>
+<div class="top"><span class="ref">${esc(b.ref)} · booked ${esc(ago(b.createdAt))}</span><button class="del" data-act="delete">Delete</button></div>
+</article>`;
+}
+
+async function update(ref,patch){
+ const {booking}=await api('/api/bookings?ref='+encodeURIComponent(ref),{method:'PATCH',body:JSON.stringify(patch)});
+ const i=all.findIndex(b=>b.ref===ref);if(i>=0)all[i]=booking;
+ return booking;
+}
+
+$('filters').addEventListener('click',e=>{const c=e.target.closest('[data-f]');if(!c)return;filter=c.dataset.f;render();});
+$('q').addEventListener('input',()=>render());
+$('out-list').addEventListener('click',async e=>{
+ const btn=e.target.closest('[data-act]');if(!btn)return;
+ const ref=btn.closest('.card').dataset.ref;
+ try{
+  if(btn.dataset.act==='status'){btn.disabled=true;await update(ref,{status:btn.dataset.v});toast(`${ref} marked ${STATUS_LABEL[btn.dataset.v].toLowerCase()}`);render();}
+  else if(btn.dataset.act==='delete'){if(!confirm(`Delete booking ${ref}? This cannot be undone.`))return;await api('/api/bookings?ref='+encodeURIComponent(ref),{method:'DELETE'});all=all.filter(b=>b.ref!==ref);known?.delete(ref);toast(`${ref} deleted`);render();}
+ }catch(err){btn.disabled=false;toast(err.message);}
+});
+$('out-list').addEventListener('change',async e=>{
+ const inp=e.target.closest('input[data-f]');if(!inp)return;
+ const ref=inp.closest('.card').dataset.ref;
+ try{await update(ref,{[inp.dataset.f]:inp.value});toast('Saved');
+  // refresh WhatsApp text (price) without losing focus elsewhere
+  const b=all.find(x=>x.ref===ref),wa=inp.closest('.card').querySelector('.btn.wa');if(b&&wa)wa.href=`https://wa.me/${waNum(b.phone)}?text=${encodeURIComponent(confirmMsg(b))}`;
+  if(inp.dataset.f==='price')$('sRev').textContent=cedi(all.filter(x=>x.status==='done'&&x.day.startsWith(today().slice(0,7))).reduce((s,x)=>s+(+x.price||0),0));
+ }catch(err){toast(err.message);}
+});
+
+$('csv').addEventListener('click',()=>{
+ const cols=['ref','status','day','slot','name','phone','package','vehicle','place','address','landmark','gps','lat','lng','notes','price','adminNote','createdAt'];
+ const cell=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+ const csv=[cols.join(','),...all.map(b=>cols.map(c=>cell(b[c])).join(','))].join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download=`doorstep-bookings-${today()}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('app').style.display==='block')load();});
+
+api('/api/session').then(j=>j.admin?showApp():showLogin()).catch(()=>showLogin());
+}
+</script>
+</body>
+</html>
