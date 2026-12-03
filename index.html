@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DoorStep Shine – Book a Wash</title>
+<meta name="description" content="DoorStep Shine is a mobile car wash. Book a wash at your home or office and drop a pin for where your car is.">
+<meta property="og:title" content="DoorStep Shine – Mobile car wash">
+<meta property="og:description" content="The car wash that comes to you. Book in minutes on WhatsApp.">
+<meta property="og:image" content="hero.jpg">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Krona+One&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sleek, calm, premium-minimal local service
+   IDEA: a showroom floor: one car, lots of air, clean light
+   PICTURE: full-bleed photo of a foamed black SUV on a home driveway, text over a soft dark shade
+   COLOUR and TYPE: white ground, near-black ink, aqua #22D3EE water accent, teal #0A7F8F for links; Krona One headings, Outfit light body
+   LAYOUT: centred hero title over a full-width illustration; hairline-ruled package rows; two-column booking slip */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0e10);--ink:light-dark(#111111,#f2f4f6);--mute:light-dark(#5a6270,#a9b2bd);--line:light-dark(#e6e9ed,#24292e);--panel:light-dark(#f2f6f8,#14181b);--car:light-dark(#111111,#eef1f4);--glass:light-dark(#3b434b,#8d99a6);--rim:light-dark(#2a3036,#b9c2cc);--foam:light-dark(#ffffff,#dff7fb);--fs:light-dark(#cdd7de,#6b7682);--teal:light-dark(#0A7F8F,#22D3EE);--aqua:#22D3EE}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 17px/1.6 'Outfit',system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important}}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding:clamp(48px,7vw,104px) max(5vw,18px)}
+h1,h2,h3{margin:0;font-weight:400;text-wrap:balance}
+h1{font-family:'Krona One',sans-serif;font-size:clamp(32px,5vw,56px);line-height:1.08;letter-spacing:-.01em}
+h2{font-family:'Krona One',sans-serif;font-size:clamp(24px,3vw,34px);line-height:1.12}
+h3{font-size:20px;font-weight:500}
+p{margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border-radius:999px;font:500 16px 'Outfit',sans-serif;text-decoration:none;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;transition:opacity .2s}
+.btn:hover{opacity:.82}
+.btn.out{background:transparent;color:var(--ink)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.chip:has(input:focus-visible) span,a:focus-visible{outline:2px solid var(--aqua);outline-offset:3px}
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(5vw,18px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo b{font:400 15px 'Krona One',sans-serif}.logo b span{color:var(--teal)}
+.links{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.links a{padding:10px 12px;text-decoration:none;font-weight:400;color:var(--mute)}.links a:hover{color:var(--ink)}
+.links .btn{min-height:42px;padding:0 20px;margin-left:8px;color:var(--bg)}
+@media(max-width:640px){.links a:not(.btn){display:none}nav .wrap{flex-wrap:nowrap}.links .btn{margin-left:0;padding:0 16px;font-size:15px}}
+@media(max-width:400px){.logo b{font-size:12px}.logo svg{width:38px}}
+/* hero */
+.hero{position:relative;min-height:clamp(540px,82vh,780px);display:flex;align-items:flex-end;color:#fff;overflow:hidden;background:#111}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 50%}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,10,12,.82) 0%,rgba(8,10,12,.55) 42%,rgba(8,10,12,0) 72%),linear-gradient(0deg,rgba(8,10,12,.55) 0%,rgba(8,10,12,0) 40%)}
+.hc{position:relative;width:100%;padding:clamp(48px,8vw,104px) max(5vw,18px)}
+.hc h1{max-width:13ch}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:var(--aqua);margin-bottom:20px}
+.kicker i{width:8px;height:8px;border-radius:50%;background:var(--aqua)}
+.hero p.lead{font-size:19px;color:#e6eaee;max-width:36ch;margin-top:18px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn.lite{background:#fff;border-color:#fff;color:#111}
+.btn.ghostw{background:transparent;border-color:rgba(255,255,255,.8);color:#fff}
+.call{margin-top:22px;color:#cfd5db;font-size:16px}.call a{color:#fff;font-weight:500;white-space:nowrap}
+@media(max-width:700px){.hero img{object-position:72% 50%}.shade{background:linear-gradient(0deg,rgba(8,10,12,.9) 0%,rgba(8,10,12,.6) 55%,rgba(8,10,12,.25) 100%)}}
+/* facts */
+.facts{border-bottom:1px solid var(--line)}
+.facts .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.facts div{display:grid;gap:4px}
+.facts b{font-weight:500}.facts p{color:var(--mute);font-size:16px}
+@media(max-width:720px){.facts .wrap{grid-template-columns:minmax(0,1fr)}}
+/* packages */
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px 32px;flex-wrap:wrap;margin-bottom:28px}
+.head p{color:var(--mute);max-width:44ch}
+.pk{border-top:1px solid var(--line)}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:16px 32px;align-items:center;padding:28px 0;border-bottom:1px solid var(--line)}
+.pr .nm{display:grid;gap:4px}
+.pr .nm small{font-size:14px;color:var(--teal);font-weight:500}
+.pr ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--mute)}
+.pr li::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--aqua);margin-right:10px;vertical-align:middle}
+.pr .btn{min-height:44px;padding:0 20px}
+@media(max-width:760px){.pr{grid-template-columns:minmax(0,1fr)}.pr .btn{justify-self:start}}
+.note{font-size:15px;color:var(--mute);margin-top:18px}
+/* booking */
+.book{background:var(--panel)}
+.book .wrap{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(28px,5vw,72px);align-items:start}
+@media(max-width:880px){.book .wrap{grid-template-columns:minmax(0,1fr)}}
+.side p{color:var(--mute);margin-top:14px;max-width:36ch}
+.steps{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:14px}
+.steps li{display:flex;gap:14px;align-items:baseline}
+.steps b{font:400 14px 'Krona One',sans-serif;color:var(--teal)}
+.direct{margin-top:30px;padding-top:22px;border-top:1px solid var(--line);display:grid;gap:2px}
+.direct span{font-size:15px;color:var(--mute)}
+.direct a{font:400 22px 'Krona One',sans-serif;text-decoration:none;white-space:nowrap}
+.slip{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,3vw,36px);display:grid;gap:20px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}}
+label{display:grid;gap:6px;font-weight:500;font-size:15px}
+label small{font-weight:300;color:var(--mute)}
+input,select,textarea{font:400 16px 'Outfit',sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:50px;width:100%}
+textarea{min-height:88px;resize:vertical}
+fieldset{border:0;margin:0;padding:0}
+legend{font-weight:500;font-size:15px;margin-bottom:10px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;min-height:0;cursor:pointer}
+.chip span{display:flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;font-size:15px;font-weight:400;cursor:pointer}
+.chip input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.err{color:#d23b2e;font-size:14px}
+.go{width:100%}
+.done{display:none;gap:14px}.done.on{display:grid}
+.sum{background:var(--panel);border-radius:14px;padding:16px 18px;white-space:pre-wrap;font-size:15px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.wa{background:#25D366;border-color:#25D366;color:#06301a}
+.locbox{display:grid;gap:12px;border:1px solid var(--line);border-radius:16px;padding:16px}
+.locbox legend{padding:0 6px;margin-left:-6px}
+.pin{position:relative;display:block}
+.pin svg{position:absolute;left:14px;top:15px;color:var(--teal);pointer-events:none}
+.pin input{padding-left:44px;font-weight:500}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tick{display:flex;gap:10px;align-items:center;font-weight:400;font-size:15px}
+.tick input{width:20px;min-height:20px;height:20px;accent-color:var(--teal);flex:none}
+.hint{font-size:14px;color:var(--mute)}
+.srch{position:relative}
+.sug{list-style:none;margin:6px 0 0;padding:6px;position:absolute;left:0;right:0;top:100%;z-index:1000;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 30px rgba(0,0,0,.14);display:none;max-height:280px;overflow-y:auto}
+.sug.on{display:block}
+.sug li{padding:10px 12px;border-radius:10px;cursor:pointer;font-size:15px;line-height:1.35}
+.sug li b{display:block;font-weight:500;color:var(--ink)}.sug li span{color:var(--mute);font-size:13px}
+.sug li:hover,.sug li[aria-selected=true]{background:var(--panel)}
+.me{justify-self:start;min-height:44px;padding:0 18px;gap:8px;font-size:15px}
+.mapwrap{position:relative;height:clamp(260px,40vh,360px);border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+#mapx{position:absolute;inset:0}
+.cpin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);z-index:500;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));transition:transform .15s}
+.mapwrap.moving .cpin{transform:translate(-50%,calc(-100% - 10px))}
+.maptip{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:500;background:#111;color:#fff;font-size:13px;padding:6px 12px;border-radius:999px;white-space:nowrap;pointer-events:none}
+.picked{display:grid;gap:2px;padding:12px 14px;background:var(--panel);border-radius:12px}
+.picked span{font-size:13px;color:var(--mute)}.picked b{font-weight:500}
+.legal{display:flex;gap:18px;flex-wrap:wrap}
+.legal a{font-weight:400;color:var(--mute)}.legal a:hover{color:var(--ink)}
+.doc{position:fixed;inset:0;z-index:20;background:rgba(6,8,10,.55);display:none;align-items:flex-start;justify-content:center;padding:clamp(12px,4vw,48px) 12px;overflow-y:auto}
+.doc.on{display:flex}
+.doc article{background:var(--bg);color:var(--ink);border-radius:20px;max-width:760px;width:100%;padding:clamp(22px,4vw,44px);position:relative}
+.doc h2{margin-bottom:6px}.doc h3{margin:26px 0 6px}
+.doc p,.doc li{color:var(--mute);font-size:16px}.doc ul{padding-left:20px;margin:6px 0}
+.doc .x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer;text-decoration:none;display:grid;place-items:center}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center;color:var(--mute);font-size:15px}
+footer a{color:var(--ink);font-weight:500;white-space:nowrap}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="mark" viewBox="0 0 240 120">
+<path d="M58 60 C64 36 76 24 98 22 H142 C164 24 176 36 182 60 Z" style="fill:var(--car)"/>
+<path d="M128 26 H148 L116 56 H96 Z" style="fill:var(--bg)"/>
+<path d="M54 56 Q42 53 40 59 Q40 65 50 65 L58 63 Z M186 56 Q198 53 200 59 Q200 65 190 65 L182 63 Z M54 72 L92 78 L86 87 L56 84 Z M186 72 L148 78 L154 87 L184 84 Z M94 86 H146 L139 106 H101 Z" style="fill:var(--car)"/>
+<path d="M56 66 H184 M50 88 Q52 104 66 108 M190 88 Q188 104 174 108" fill="none" style="stroke:var(--car)" stroke-width="3" stroke-linecap="round"/>
+<path d="M99 92 H141 M101 97 H139 M103 102 H137" style="stroke:var(--bg)" stroke-width="2"/>
+<path d="M200 10 Q202 20 212 22 Q202 24 200 34 Q198 24 188 22 Q198 20 200 10 Z M216 34 Q217 39 222 40 Q217 41 216 46 Q215 41 210 40 Q215 39 216 34 Z" style="fill:var(--aqua)"/>
+</symbol></defs></svg>
+
+<nav aria-label="Main">
+<div class="wrap">
+<a class="logo" href="#top"><svg width="48" height="24" aria-hidden="true"><use href="#mark"/></svg><b>DOORSTEP <span>SHINE</span></b></a>
+<div class="links"><a href="#packages">Packages</a><a href="#book">How it works</a><a href="#book" class="btn">Book a wash</a></div>
+</div>
+</nav>
+
+<header class="hero" id="top">
+<img src="hero.jpg" alt="A black SUV covered in foam being washed on a home driveway, with a pressure washer and bucket beside it" width="1920" height="1080">
+<div class="shade" aria-hidden="true"></div>
+<div class="hc">
+<div class="wrap">
+<p class="kicker"><i></i>Launch prices for a limited time</p>
+<h1>The car wash that comes to you.</h1>
+<p class="lead">Book a time, tell us where you are, and we wash your car at your home or office.</p>
+<div class="cta"><a href="#book" class="btn lite">Book a wash</a><a href="#packages" class="btn ghostw">See packages</a></div>
+<p class="call">Call or WhatsApp <a href="tel:+233558387768">055 838 7768</a></p>
+</div>
+</div>
+</header>
+
+<section class="band facts" style="padding-block:36px">
+<div class="wrap">
+<div><b>We come to you</b><p>Home, office or wherever your car is parked.</p></div>
+<div><b>Book in minutes</b><p>Send your booking on WhatsApp and we confirm.</p></div>
+<div><b>Launch pricing</b><p>Special prices for a limited time.</p></div>
+</div>
+</section>
+
+<section class="band" id="packages">
+<div class="wrap">
+<div class="head"><h2>Packages</h2><p>Every wash is done at your location. Ask for the current launch price when you book.</p></div>
+<div class="pk" id="pk"></div>
+</div>
+</section>
+
+<section class="band book" id="book">
+<div class="wrap">
+<div class="side">
+<h2>Book your wash</h2>
+<p>Fill in the slip and send it to us on WhatsApp. We reply to confirm your time and price.</p>
+<ol class="steps">
+<li><b>01</b><span>Choose a package, a day and a place.</span></li>
+<li><b>02</b><span>We arrive at the agreed time.</span></li>
+<li><b>03</b><span>Your car shines. You never left.</span></li>
+</ol>
+<div class="direct"><span>Or call / WhatsApp</span><a href="tel:+233558387768">055 838 7768</a></div>
+</div>
+<form class="slip" id="f" novalidate>
+<fieldset><legend>Package</legend><div class="chips" id="pkc"></div></fieldset>
+<fieldset><legend>Vehicle</legend><div class="chips" id="veh"></div></fieldset>
+<div class="row">
+<label>Your name<input id="nm" autocomplete="name" required></label>
+<label>Phone number<input id="ph" type="tel" autocomplete="tel" inputmode="tel" required></label>
+</div>
+<div class="row">
+<label>Preferred day<input id="dt" type="date" required></label>
+<label>Time<select id="tm" required><option value="">Choose a time</option><option>Morning (8am – 11am)</option><option>Midday (11am – 2pm)</option><option>Afternoon (2pm – 5pm)</option></select></label>
+</div>
+<fieldset class="locbox">
+<legend>Where should we come?</legend>
+<div class="chips" id="plc"></div>
+<div class="srch">
+<label class="pin"><span class="sr">Search for a place</span>
+<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16 L20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+<input id="q" placeholder="Search area, street or landmark" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug"></label>
+<ul class="sug" id="sug" role="listbox"></ul>
+</div>
+<button type="button" class="btn out me" id="me"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3" stroke="currentColor" stroke-width="2"/></svg>Use my current location</button>
+<div class="mapwrap">
+<div id="mapx" aria-label="Map. Move the map so the pin sits on your car's location."></div>
+<svg class="cpin" width="40" height="52" viewBox="0 0 40 52" aria-hidden="true"><path d="M20 50s16-15 16-29A16 16 0 0 0 4 21c0 14 16 29 16 29z" fill="#111" stroke="#fff" stroke-width="2.5"/><circle cx="20" cy="20" r="6" fill="#22D3EE"/></svg>
+<p class="maptip">Move the map to put the pin on your car</p>
+</div>
+<div class="picked"><span>Pin location</span><b id="addr">Move the map to set your location</b></div>
+<input type="hidden" id="loc">
+<div class="row">
+<label>Landmark or directions <small>Gate colour, house number…</small><input id="lm"></label>
+<label>GhanaPost GPS address <small>Optional</small><input id="gps" placeholder="e.g. GA-123-4567" autocapitalize="characters"></label>
+</div>
+</fieldset>
+<label>Anything else? <small>Optional</small><textarea id="nt"></textarea></label>
+<p class="err" id="err" role="alert"></p>
+<button class="btn go" type="submit">Prepare my booking</button>
+<div class="done" id="done" aria-live="polite">
+<p style="font-weight:500">Your booking message is ready. Send it to us on WhatsApp to book.</p>
+<div class="sum" id="sum"></div>
+<div class="acts"><a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn out" type="button" id="cp">Copy message</button></div>
+<p class="note" style="margin:0">If WhatsApp doesn't open, copy the message and send it to 055 838 7768, or call us.</p>
+</div>
+</form>
+</div>
+</section>
+
+<footer class="band" style="padding-block:30px">
+<div class="wrap">
+<a class="logo" href="#top"><svg width="48" height="24" aria-hidden="true"><use href="#mark"/></svg><b>DOORSTEP <span>SHINE</span></b></a>
+<p>Mobile car wash · <a href="tel:+233558387768">055 838 7768</a></p>
+<nav class="legal" aria-label="Legal"><a href="#privacy">Privacy policy</a><a href="#terms">Terms and conditions</a></nav>
+<p style="width:100%">© 2026 DoorStep Shine. All rights reserved.</p>
+</div>
+</footer>
+
+
+<div class="doc" id="d-privacy" role="dialog" aria-modal="true" aria-labelledby="ph-t"><article>
+<a class="x" href="#book" aria-label="Close">×</a>
+<h2 id="ph-t">Privacy policy</h2><p>Last updated 3 December 2026</p>
+<h3>Who we are</h3><p>DoorStep Shine is a mobile car wash. You can reach us on 055 838 7768 by phone or WhatsApp.</p>
+<h3>What we collect</h3><ul><li>Your name and phone number.</li><li>Where your car will be: the pin you set on the map (its coordinates and nearest address), any landmark or directions, and a GhanaPost GPS address if you add one.</li><li>Your vehicle type, chosen package, preferred day and time, and any notes.</li><li>Messages you send us on WhatsApp or by phone.</li></ul>
+<h3>How this website handles your details</h3><p>The booking form does not store or send anything by itself. It prepares a message on your device, and your details only reach us when you choose to send that message on WhatsApp. If you use \"Use my current location\", your browser asks your permission first, and your position is used only to place the pin. The map is provided by OpenStreetMap, and place searches and address lookups are sent to OpenStreetMap's Nominatim service. The site loads its fonts from Google, and the site's host may record standard technical data such as your IP address.</p>
+<h3>How we use your details</h3><ul><li>To confirm and carry out your booking and find your car.</li><li>To contact you about your booking, including changes or delays.</li><li>To keep basic records of the work we do.</li></ul><p>We only send you offers if you agree to receive them.</p>
+<h3>Sharing</h3><p>We do not sell your details. We share them only with the team members doing your wash, or where the law requires it. Messages sent on WhatsApp are also handled under WhatsApp's own privacy policy.</p>
+<h3>How long we keep them</h3><p>We keep booking details for as long as we need them to provide the service and keep proper records, then delete them.</p>
+<h3>Your choices</h3><p>You can ask us to show you, correct or delete the details we hold about you, or to stop contacting you. Call or WhatsApp 055 838 7768.</p>
+<h3>Changes</h3><p>We may update this policy. The date at the top shows when it last changed.</p>
+</article></div>
+<div class="doc" id="d-terms" role="dialog" aria-modal="true" aria-labelledby="tm-t"><article>
+<a class="x" href="#book" aria-label="Close">×</a>
+<h2 id="tm-t">Terms and conditions</h2><p>Last updated 3 December 2026</p>
+<h3>Bookings</h3><p>Sending a booking message is a request. Your booking is confirmed only when we reply to confirm the day, time and price.</p>
+<h3>Prices and payment</h3><p>Launch prices apply for a limited time and may change after that. The price for your wash is the one we confirm when we accept your booking. We will tell you how and when to pay when we confirm.</p>
+<h3>Location and access</h3><p>Please set the map pin accurately, add any directions we need, and and make sure we can safely reach and work around the vehicle at the agreed time. If we cannot reach the car or the location is unsafe, we may need to reschedule.</p>
+<h3>Changes and cancellations</h3><p>If you need to change or cancel, let us know as early as possible. We may reschedule because of bad weather, safety concerns or other reasons outside our control, and we will contact you if we do.</p>
+<h3>Your vehicle</h3><ul><li>Please remove valuables and personal items before we start.</li><li>Tell us about any existing damage, loose parts or areas to avoid.</li><li>We take reasonable care with every vehicle. If you are unhappy with the result or notice a problem, tell us as soon as possible, ideally before we leave, so we can look at it.</li></ul>
+<h3>Liability</h3><p>We are responsible for loss or damage we cause through our own fault, to the extent the law allows. We are not responsible for existing damage or wear, or for items left in the vehicle.</p>
+<h3>Changes to these terms</h3><p>We may update these terms. The version on this page at the time of your booking applies.</p>
+<h3>Contact</h3><p>Call or WhatsApp 055 838 7768.</p>
+</article></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+{
+const PK=[
+ {n:'Basic Wash',t:'Quick exterior clean',i:['Exterior hand wash','Rims and tyres','Windows']},
+ {n:'Full Valet',t:'Most popular',i:['Everything in Basic Wash','Interior vacuum','Dashboard wipe-down'],pop:1},
+ {n:'Premium Shine',t:'Showroom finish',i:['Everything in Full Valet','Wax and polish','Tyre shine']}
+];
+const VEH=['Saloon / hatchback','SUV / 4x4','Pickup / van'];
+const PLC=['Home','Office','Other'];
+const $=id=>document.getElementById(id);
+$('pk').innerHTML=PK.map((p,k)=>`<div class="pr"><div class="nm"><h3>${p.n}</h3><small>${p.t}</small></div><ul>${p.i.map(x=>`<li>${x}</li>`).join('')}</ul><a class="btn${p.pop?'':' out'}" href="#book" data-k="${k}">Book</a></div>`).join('');
+$('pkc').innerHTML=PK.map(p=>`<label class="chip"><input type="radio" name="pk" value="${p.n}"${p.pop?' checked':''}><span>${p.n}</span></label>`).join('');
+$('veh').innerHTML=VEH.map((v,k)=>`<label class="chip"><input type="radio" name="veh" value="${v}"${k===0?' checked':''}><span>${v}</span></label>`).join('');
+$('plc').innerHTML=PLC.map((v,k)=>`<label class="chip"><input type="radio" name="plc" value="${v}"${k===0?' checked':''}><span>${v}</span></label>`).join('');
+$('pk').addEventListener('click',e=>{const a=e.target.closest('a[data-k]');if(!a)return;const r=document.querySelectorAll('input[name=pk]')[+a.dataset.k];if(r)r.checked=true;});
+const t=new Date();$('dt').min=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+const nice=v=>{const[y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});};
+let msg='';
+$('f').addEventListener('submit',e=>{
+ e.preventDefault();
+ const v={pk:(document.querySelector('input[name=pk]:checked')||{}).value,veh:(document.querySelector('input[name=veh]:checked')||{}).value,nm:$('nm').value.trim(),ph:$('ph').value.trim(),dt:$('dt').value,tm:$('tm').value,loc:$('loc').value.trim(),plc:(document.querySelector('input[name=plc]:checked')||{}).value,gps:$('gps').value.trim().toUpperCase(),lm:$('lm').value.trim(),nt:$('nt').value.trim()};
+ const miss=[['nm','your name'],['ph','your phone number'],['dt','a day'],['tm','a time'],['loc','your location on the map']].filter(([k])=>!v[k]);
+ if(miss.length){$('err').textContent='Please add '+miss.map(m=>m[1]).join(', ')+'.';($(miss[0][0]).type==='hidden'?$('q'):$(miss[0][0])).focus();$('done').classList.remove('on');return;}
+ $('err').textContent='';
+ msg=`Hello DoorStep Shine, I'd like to book a wash.\n\nPackage: ${v.pk}\nVehicle: ${v.veh}\nDay: ${nice(v.dt)}\nTime: ${v.tm}\nLocation (${v.plc}): ${addrText}\nMap pin: https://www.google.com/maps?q=${pos.lat.toFixed(6)},${pos.lng.toFixed(6)}`+(v.lm?`\nDirections: ${v.lm}`:'')+(v.gps?`\nGhanaPost GPS: ${v.gps}`:'')+`\nName: ${v.nm}\nPhone: ${v.ph}`+(v.nt?`\nNotes: ${v.nt}`:'');
+ $('sum').textContent=msg;
+ $('wa').href='https://wa.me/233558387768?text='+encodeURIComponent(msg);
+ $('done').classList.add('on');
+ $('done').scrollIntoView({block:'nearest'});
+});
+
+// ---------- map pin picker ----------
+const START={lat:5.6037,lng:-0.1870};
+let touched=false,pos={...START},addrText='',geoT=0,srchT=0,sugs=[],sel=-1;
+const map=L.map('mapx',{zoomControl:true,attributionControl:true}).setView([START.lat,START.lng],13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+const wrapEl=document.querySelector('.mapwrap');
+const NOM='https://nominatim.openstreetmap.org';
+const shortAddr=a=>{if(!a)return'';const x=a.address||{};const parts=[x.road||x.pedestrian||x.amenity||x.building,x.neighbourhood||x.suburb||x.quarter,x.city||x.town||x.village||x.county].filter(Boolean);return parts.length?[...new Set(parts)].join(', '):(a.display_name||'').split(',').slice(0,3).join(',');};
+const setAddr=t=>{addrText=t;$('addr').textContent=t;$('loc').value=t?'set':'';};
+const reverse=()=>{if(!touched)return;clearTimeout(geoT);geoT=setTimeout(async()=>{
+ const c=map.getCenter();pos={lat:c.lat,lng:c.lng};
+ const coords=`${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}`;
+ setAddr('Finding address… ('+coords+')');
+ try{const r=await fetch(`${NOM}/reverse?format=jsonv2&zoom=18&addressdetails=1&lat=${c.lat}&lon=${c.lng}`,{headers:{'Accept-Language':'en'}});
+  const j=await r.json();setAddr(shortAddr(j)||('Pinned at '+coords));}
+ catch(_){setAddr('Pinned at '+coords);}
+},700);};
+map.on('dragstart zoomstart',()=>{touched=true;});
+map.on('movestart',()=>{wrapEl.classList.add('moving');document.querySelector('.maptip').style.display='none';});
+map.on('moveend',()=>{wrapEl.classList.remove('moving');reverse();});
+const showSug=()=>{const ul=$('sug');ul.innerHTML=sugs.map((p,i)=>{const n=p.display_name.split(',');return `<li role="option" id="sg${i}" aria-selected="${i===sel}" data-i="${i}"><b>${esc(n[0])}</b><span>${esc(n.slice(1,4).join(',').trim())}</span></li>`;}).join('');ul.classList.toggle('on',sugs.length>0);$('q').setAttribute('aria-expanded',sugs.length>0);};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=i=>{const p=sugs[i];if(!p)return;touched=true;map.setView([+p.lat,+p.lon],17);$('q').value=p.display_name.split(',')[0];sugs=[];sel=-1;showSug();};
+$('q').addEventListener('input',()=>{clearTimeout(srchT);const q=$('q').value.trim();if(q.length<3){sugs=[];showSug();return;}
+ srchT=setTimeout(async()=>{try{const r=await fetch(`${NOM}/search?format=jsonv2&limit=6&countrycodes=gh&q=${encodeURIComponent(q)}`,{headers:{'Accept-Language':'en'}});sugs=await r.json();sel=-1;showSug();}catch(_){sugs=[];showSug();}},600);});
+$('q').addEventListener('keydown',e=>{if(!sugs.length)return;if(e.key==='ArrowDown'){sel=(sel+1)%sugs.length;showSug();e.preventDefault();}else if(e.key==='ArrowUp'){sel=(sel-1+sugs.length)%sugs.length;showSug();e.preventDefault();}else if(e.key==='Enter'){e.preventDefault();pick(sel<0?0:sel);}else if(e.key==='Escape'){sugs=[];showSug();}});
+$('sug').addEventListener('click',e=>{const li=e.target.closest('li');if(li)pick(+li.dataset.i);});
+document.addEventListener('click',e=>{if(!e.target.closest('.srch')){sugs=[];showSug();}});
+$('me').addEventListener('click',()=>{
+ if(!navigator.geolocation){$('addr').textContent='Your browser cannot share location. Search or move the map instead.';return;}
+ $('me').lastChild.textContent='Finding you…';
+ navigator.geolocation.getCurrentPosition(p=>{touched=true;map.setView([p.coords.latitude,p.coords.longitude],18);$('me').lastChild.textContent='Use my current location';},
+  ()=>{$('me').lastChild.textContent='Use my current location';$('addr').textContent='Location permission was blocked. Search or move the map instead.';},{enableHighAccuracy:true,timeout:12000});
+});
+setAddr('');$('addr').textContent='Move the map, search, or use your current location';
+const route=()=>{const h=location.hash.slice(1);for(const id of ['privacy','terms']){const d=$('d-'+id);const on=h===id;d.classList.toggle('on',on);if(on)d.querySelector('.x').focus();}document.body.style.overflow=(h==='privacy'||h==='terms')?'hidden':'';};
+addEventListener('hashchange',route);route();
+for(const d of document.querySelectorAll('.doc'))d.addEventListener('click',e=>{if(e.target===d)location.hash='book';});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.doc.on'))location.hash='book';});
+$('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(msg);$('cp').textContent='Copied';}catch(_){$('cp').textContent='Select the text above to copy';}setTimeout(()=>{$('cp').textContent='Copy message';},2500);});
+}
+</script>
+</body>
+</html>
