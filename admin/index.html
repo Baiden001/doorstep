@@ -85,6 +85,29 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--card);padding:12px 18px;border-radius:999px;font-weight:500;transition:transform .3s;z-index:9;max-width:calc(100% - 32px)}
 .toast.on{transform:translateX(-50%) translateY(0)}
 .del{background:none;border:0;color:var(--mute);font-size:14px;text-decoration:underline;cursor:pointer;padding:6px 0;justify-self:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:20px}
+.panel .ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.panel h2{font:400 18px 'Krona One',sans-serif}
+.panel h3{font-size:16px;font-weight:600;margin:22px 0 10px}
+.panel form{display:grid;gap:12px}
+.hint{font-size:14px;color:var(--mute)}
+.ptable{display:grid;grid-template-columns:minmax(110px,1.2fr) repeat(3,minmax(0,1fr));gap:8px;align-items:center;font-size:14px}
+.ptable .h{color:var(--mute);font-size:13px}
+.ptable{grid-template-columns:minmax(84px,1fr) repeat(3,minmax(0,1fr))}
+.ptable input{min-height:40px;padding:8px;-moz-appearance:textfield}.ptable input::-webkit-inner-spin-button,.ptable input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.suffix{display:flex;align-items:center;gap:8px}.suffix input{max-width:100px}.suffix span{font-weight:400;color:var(--mute)}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:500;font-size:15px;margin-bottom:8px;padding:0}
+.wk{display:flex;gap:6px;flex-wrap:wrap}
+.wk label,.tick{display:flex;align-items:center;gap:8px;font-weight:400}
+.wk label{border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+.wk input,.tick input{width:18px;min-height:18px;height:18px;accent-color:var(--teal)}
+.cd{display:flex;gap:8px;flex-wrap:wrap}.cd input{max-width:200px}
+.cdl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.cdl button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:14px}
+.msgs{font-size:13px;color:var(--mute);display:grid;gap:2px}
+.msgs .bad{color:var(--canc)}
+.quoted{font-size:12px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -105,11 +128,31 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
 <a class="logo" href="/"><svg width="32" height="32" aria-hidden="true"><image href="/favicon.svg" width="32" height="32"/></svg><b>DOORSTEP <span>SHINE</span></b></a>
 <div class="r">
 <span class="live" id="live"><i></i><span>Live</span></span>
+<button class="btn out sm" id="setb" type="button" aria-expanded="false" aria-controls="settings">Settings</button>
 <button class="btn out sm" id="csv" type="button">Export CSV</button>
 <button class="btn out sm" id="out" type="button">Sign out</button>
 </div>
 </div></header>
 <main>
+<section class="panel" id="settings" hidden>
+<div class="ph"><h2>Settings</h2><p class="hint">Changes show on the website straight away.</p></div>
+<form id="sf">
+<h3>Prices (GH₵)</h3>
+<div class="ptable" id="ptable"></div>
+<label class="tick"><input type="checkbox" id="showPrices"> Show prices on the website</label>
+<h3>Bookings</h3>
+<div class="sgrid">
+<label>Washes per time slot<input type="number" id="cap" min="0" max="50" step="1" inputmode="numeric"></label>
+<label>Customers can book up to<span class="suffix"><input type="number" id="ahead" min="1" max="90" step="1" inputmode="numeric"><span>days ahead</span></span></label>
+</div>
+<fieldset><legend>Closed every week on</legend><div class="wk" id="wk"></div></fieldset>
+<fieldset><legend>Closed on these dates</legend><div class="cd"><input type="date" id="cdIn" aria-label="Date to close"><button class="btn out sm" type="button" id="cdAdd">Close this day</button></div><div class="cdl" id="cdl"></div></fieldset>
+<h3>Automatic WhatsApp</h3>
+<p class="hint" id="waState"></p>
+<div class="acts"><button class="btn" type="submit">Save settings</button><button class="btn out" type="button" id="setx">Close</button></div>
+<p class="err" id="serr" role="alert"></p>
+</form>
+</section>
 <div class="stats">
 <div class="stat hl"><b id="sNew">0</b><span>New, need confirming</span></div>
 <div class="stat"><b id="sToday">0</b><span>Washes today</span></div>
@@ -132,7 +175,8 @@ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const SLOT_ORDER=['Morning','Midday','Afternoon'];
 const STATUS_LABEL={new:'New',confirmed:'Confirmed',done:'Done',cancelled:'Cancelled'};
 const FILTERS=[['active','To do'],['new','New'],['confirmed','Confirmed'],['today','Today'],['done','Done'],['cancelled','Cancelled'],['all','All']];
-let all=[],filter='active',known=null,timer=0,baseTitle=document.title;
+let all=[],filter='active',known=null,timer=0,baseTitle=document.title,waOn=false,cfg=null;
+const EVENT_LABEL={received:'Booking received',confirmed:'Confirmation',on_the_way:'On our way',done:'Thank you',cancelled:'Cancellation',owner_alert:'Alert to you'};
 
 const api=async(path,opt={})=>{
  const r=await fetch(path,{...opt,headers:{'Content-Type':'application/json',...(opt.headers||{})},credentials:'same-origin'});
@@ -169,7 +213,7 @@ $('out').addEventListener('click',async()=>{try{await api('/api/session',{method
 // ---------- data ----------
 async function load(){
  try{
-  const {bookings}=await api('/api/bookings');
+  const {bookings,whatsapp}=await api('/api/bookings');waOn=!!whatsapp;
   const fresh=known?bookings.filter(b=>!known.has(b.ref)):[];
   known=new Set(bookings.map(b=>b.ref));
   all=bookings;
@@ -234,23 +278,57 @@ ${b.notes?`<div><dt>Notes</dt><dd>${esc(b.notes)}</dd></div>`:''}
 </dl>
 <div class="where"><span>${esc(b.place)} · ${esc(b.address)}</span>${b.landmark?`<span>${esc(b.landmark)}</span>`:''}${b.gps?`<span>GPS: ${esc(b.gps)}</span>`:''}<span><a href="${map}" target="_blank" rel="noopener">Open map</a> · <a href="${nav}" target="_blank" rel="noopener">Directions</a></span></div>
 <div class="edit">
-<label>Price<span class="money"><span>GH₵</span><input type="number" inputmode="decimal" min="0" step="1" data-f="price" value="${b.price??''}" placeholder="0"></span></label>
+<label>Price${b.quote!=null&&b.price!==b.quote?` <span class="quoted">(quoted ${cedi(b.quote)})</span>`:''}<span class="money"><span>GH₵</span><input type="number" inputmode="decimal" min="0" step="1" data-f="price" value="${b.price??''}" placeholder="0"></span></label>
 <label>Team note<input data-f="adminNote" value="${esc(b.adminNote)}" placeholder="Only you see this"></label>
 </div>
 <div class="acts">
-<a class="btn wa sm" href="${wa}" target="_blank" rel="noopener">WhatsApp ${st==='new'?'confirm':''}</a>
+${waOn?'':`<a class="btn wa sm" href="${wa}" target="_blank" rel="noopener">WhatsApp ${st==='new'?'confirm':''}</a>`}
 ${next}
+${waOn&&st==='confirmed'?`<button class="btn out sm" data-act="otw">${b.onTheWayAt?'Send “on our way” again':'On our way'}</button>`:''}
+${waOn?`<a class="btn out sm" href="https://wa.me/${waNum(b.phone)}" target="_blank" rel="noopener">Chat</a>`:''}
 ${st==='new'||st==='confirmed'?`<button class="btn out sm" data-act="status" data-v="cancelled">Cancel</button>`:''}
 </div>
+${(b.messages||[]).length?`<div class="msgs">${b.messages.map(m=>`<span class="${m.ok?'':'bad'}">${m.ok?'✓':'✗'} WhatsApp: ${esc(EVENT_LABEL[m.event]||m.event)} · ${esc(ago(m.at))}${m.ok?'':' (failed: '+esc(m.error||'')+')'}</span>`).join('')}</div>`:''}
 <div class="top"><span class="ref">${esc(b.ref)} · booked ${esc(ago(b.createdAt))}</span><button class="del" data-act="delete">Delete</button></div>
 </article>`;
 }
 
 async function update(ref,patch){
- const {booking}=await api('/api/bookings?ref='+encodeURIComponent(ref),{method:'PATCH',body:JSON.stringify(patch)});
+ const {booking,sent}=await api('/api/bookings?ref='+encodeURIComponent(ref),{method:'PATCH',body:JSON.stringify(patch)});
  const i=all.findIndex(b=>b.ref===ref);if(i>=0)all[i]=booking;
+ update.lastSent=sent||[];
  return booking;
 }
+
+const sentNote=()=>{const s=update.lastSent;if(!s.length)return'';return s.every(x=>x.ok)?' · WhatsApp sent':' · WhatsApp failed';};
+
+// ---------- settings ----------
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const SHORTV={'Saloon / hatchback':'Saloon','SUV / 4x4':'SUV','Pickup / van':'Pickup'};
+let closedDates=[];
+async function loadSettings(){const j=await api('/api/settings');cfg=j;fillSettings(j.admin,j);}
+function fillSettings(a,j){
+ cfg.admin=a;
+ const V=j.vehicles,P=j.packages;
+ $('ptable').innerHTML=`<span></span>${V.map(v=>`<span class="h">${SHORTV[v]||esc(v)}</span>`).join('')}`+P.map(p=>`<span>${esc(p)}</span>${V.map(v=>`<input type="number" min="0" step="1" inputmode="decimal" data-p="${esc(p)}" data-v="${esc(v)}" value="${a.prices[p][v]}" aria-label="${esc(p)}, ${esc(v)} price">`).join('')}`).join('');
+ $('showPrices').checked=a.showPrices;$('cap').value=a.capacity;$('ahead').value=a.bookAheadDays;
+ $('wk').innerHTML=WD.map((d,i)=>`<label><input type="checkbox" value="${i}"${a.closedWeekdays.includes(i)?' checked':''}>${d}</label>`).join('');
+ closedDates=[...a.closedDates];drawClosed();
+ $('waState').innerHTML=a.whatsapp?`On. Customers get automatic messages when they book, when you confirm, when you tap “On our way”, when you mark done, and if you cancel.${a.owner?' You also get an alert for every new booking.':' Add OWNER_WHATSAPP in Vercel to get an alert for every new booking.'}`:'Off. Set WHATSAPP_TOKEN and WHATSAPP_PHONE_ID in Vercel to turn it on (see README). Until then, use the green WhatsApp button on each booking.';
+}
+function drawClosed(){$('cdl').innerHTML=closedDates.length?closedDates.map(d=>`<button type="button" data-d="${d}" aria-label="Reopen ${esc(dayLabel(d))}">${esc(dayLabel(d))} ✕</button>`).join(''):'<span class="hint">None</span>';}
+$('cdAdd').addEventListener('click',()=>{const d=$('cdIn').value;if(d&&d>=today()&&!closedDates.includes(d)){closedDates.push(d);closedDates.sort();drawClosed();}$('cdIn').value='';});
+$('cdl').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;closedDates=closedDates.filter(x=>x!==b.dataset.d);drawClosed();});
+$('setb').addEventListener('click',async()=>{const p=$('settings');if(!p.hidden){p.hidden=true;$('setb').setAttribute('aria-expanded','false');return;}try{await loadSettings();p.hidden=false;$('setb').setAttribute('aria-expanded','true');p.scrollIntoView({behavior:'smooth'});}catch(err){toast(err.message);}});
+$('setx').addEventListener('click',()=>{$('settings').hidden=true;$('setb').setAttribute('aria-expanded','false');});
+$('sf').addEventListener('submit',async e=>{
+ e.preventDefault();$('serr').textContent='';
+ const prices={};for(const i of $('ptable').querySelectorAll('input')){(prices[i.dataset.p]??={})[i.dataset.v]=i.value===''?NaN:Number(i.value);}
+ try{
+  const {admin}=await api('/api/settings',{method:'PUT',body:JSON.stringify({prices,showPrices:$('showPrices').checked,capacity:Number($('cap').value),bookAheadDays:Number($('ahead').value),closedWeekdays:[...$('wk').querySelectorAll('input:checked')].map(i=>+i.value),closedDates})});
+  fillSettings(admin,cfg);toast('Settings saved');
+ }catch(err){$('serr').textContent=err.message;}
+});
 
 $('filters').addEventListener('click',e=>{const c=e.target.closest('[data-f]');if(!c)return;filter=c.dataset.f;render();});
 $('q').addEventListener('input',()=>render());
@@ -258,7 +336,8 @@ $('out-list').addEventListener('click',async e=>{
  const btn=e.target.closest('[data-act]');if(!btn)return;
  const ref=btn.closest('.card').dataset.ref;
  try{
-  if(btn.dataset.act==='status'){btn.disabled=true;await update(ref,{status:btn.dataset.v});toast(`${ref} marked ${STATUS_LABEL[btn.dataset.v].toLowerCase()}`);render();}
+  if(btn.dataset.act==='status'){btn.disabled=true;await update(ref,{status:btn.dataset.v});toast(`${ref} marked ${STATUS_LABEL[btn.dataset.v].toLowerCase()}`+sentNote());render();}
+  else if(btn.dataset.act==='otw'){btn.disabled=true;await update(ref,{action:'on_the_way'});toast('“On our way”'+(update.lastSent[0]?.ok?' sent':' failed to send'));render();}
   else if(btn.dataset.act==='delete'){if(!confirm(`Delete booking ${ref}? This cannot be undone.`))return;await api('/api/bookings?ref='+encodeURIComponent(ref),{method:'DELETE'});all=all.filter(b=>b.ref!==ref);known?.delete(ref);toast(`${ref} deleted`);render();}
  }catch(err){btn.disabled=false;toast(err.message);}
 });

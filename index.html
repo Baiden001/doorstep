@@ -78,6 +78,21 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px
 .pr .btn{min-height:44px;padding:0 20px}
 @media(max-width:760px){.pr{grid-template-columns:minmax(0,1fr)}.pr .btn{justify-self:start}}
 .note{font-size:15px;color:var(--mute);margin-top:18px}
+.from{font-size:15px;color:var(--mute);margin-top:6px}.from b{font:400 22px 'Krona One',sans-serif;color:var(--ink);margin-left:4px}
+.pz{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;color:var(--mute);margin-top:10px}.pz b{font-weight:500;color:var(--ink)}
+.feat{display:grid;gap:0}
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.day{flex:none;scroll-snap-align:start;display:grid;justify-items:center;gap:0;width:68px;padding:10px 0;border:1px solid var(--line);border-radius:16px;background:var(--bg);cursor:pointer;font:inherit;color:var(--ink)}
+.day small{font-size:13px;color:var(--mute)}.day b{font:400 20px 'Krona One',sans-serif;line-height:1.4}.day i{font-style:normal;font-size:12px;color:var(--teal);font-weight:500;min-height:18px}
+.day[aria-checked=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}.day[aria-checked=true] small,.day[aria-checked=true] i{color:inherit}
+.day:disabled{opacity:.45;cursor:not-allowed}.day:disabled i{color:var(--mute)}
+.slot{display:grid;text-align:left;gap:0;min-height:56px;padding:8px 16px;border:1px solid var(--line);border-radius:16px;background:var(--bg);cursor:pointer;font:inherit;color:var(--ink);flex:1 1 140px}
+.slot b{font-weight:500}.slot small{font-size:13px;color:var(--mute)}.slot i{font-style:normal;font-size:13px;color:var(--teal);font-weight:500}
+.slot[aria-checked=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}.slot[aria-checked=true] small,.slot[aria-checked=true] i{color:inherit}
+.slot:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-through}.slot:disabled i{color:var(--mute);text-decoration:none}
+.day:focus-visible,.slot:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+.quote{display:flex;justify-content:space-between;align-items:baseline;gap:12px;background:var(--panel);border-radius:14px;padding:14px 18px}
+.quote span{color:var(--mute);font-size:15px}.quote b{font:400 22px 'Krona One',sans-serif}
 /* booking */
 .book{background:var(--panel)}
 .book .wrap{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(28px,5vw,72px);align-items:start}
@@ -192,7 +207,7 @@ footer a{color:var(--ink);font-weight:500;white-space:nowrap}
 
 <section class="band" id="packages">
 <div class="wrap">
-<div class="head"><h2>Packages</h2><p>Every wash is done at your location. Ask for the current launch price when you book.</p></div>
+<div class="head"><h2>Packages</h2><p id="pkhead">Every wash is done at your location. Ask for the current launch price when you book.</p></div>
 <div class="pk" id="pk"></div>
 </div>
 </section>
@@ -212,13 +227,12 @@ footer a{color:var(--ink);font-weight:500;white-space:nowrap}
 <form class="slip" id="f" novalidate>
 <fieldset><legend>Package</legend><div class="chips" id="pkc"></div></fieldset>
 <fieldset><legend>Vehicle</legend><div class="chips" id="veh"></div></fieldset>
+<div class="quote" id="quote" hidden><span id="qt"></span><b id="qp"></b></div>
+<fieldset><legend>Day</legend><div class="days" id="days" role="radiogroup" aria-label="Day"></div><input type="hidden" id="dt"></fieldset>
+<fieldset><legend>Time</legend><div class="chips slots" id="slots" role="radiogroup" aria-label="Time"></div><input type="hidden" id="tm"><p class="hint" id="slotHint"></p></fieldset>
 <div class="row">
 <label>Your name<input id="nm" autocomplete="name" required></label>
 <label>Phone number<input id="ph" type="tel" autocomplete="tel" inputmode="tel" required></label>
-</div>
-<div class="row">
-<label>Preferred day<input id="dt" type="date" required></label>
-<label>Time<select id="tm" required><option value="">Choose a time</option><option>Morning (8am – 11am)</option><option>Midday (11am – 2pm)</option><option>Afternoon (2pm – 5pm)</option></select></label>
 </div>
 <fieldset class="locbox">
 <legend>Where should we come?</legend>
@@ -301,21 +315,70 @@ const PK=[
 const VEH=['Saloon / hatchback','SUV / 4x4','Pickup / van'];
 const PLC=['Home','Office','Other'];
 const $=id=>document.getElementById(id);
-$('pk').innerHTML=PK.map((p,k)=>`<div class="pr"><div class="nm"><h3>${p.n}</h3><small>${p.t}</small></div><ul>${p.i.map(x=>`<li>${x}</li>`).join('')}</ul><a class="btn${p.pop?'':' out'}" href="#book" data-k="${k}">Book</a></div>`).join('');
+const SLOTS=[{l:'Morning (8am – 11am)',n:'Morning',h:'8am – 11am',start:8},{l:'Midday (11am – 2pm)',n:'Midday',h:'11am – 2pm',start:11},{l:'Afternoon (2pm – 5pm)',n:'Afternoon',h:'2pm – 5pm',start:14}];
+const SHORT={'Saloon / hatchback':'Saloon','SUV / 4x4':'SUV','Pickup / van':'Pickup'};
+const cedi=n=>'GH₵'+Number(n).toLocaleString('en-GB',{maximumFractionDigits:2});
+const isoD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const nice=v=>{const[y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});};
+let prices=null,avail=null;
+const checked=n=>(document.querySelector(`input[name=${n}]:checked`)||{}).value;
+
+function renderPackages(){
+ $('pk').innerHTML=PK.map((p,k)=>{const pr=prices&&prices[p.n];const from=pr?Math.min(...VEH.map(v=>pr[v])):null;
+  return `<div class="pr"><div class="nm"><h3>${p.n}</h3><small>${p.t}</small>${from!=null?`<p class="from">from<b>${cedi(from)}</b></p>`:''}</div><div class="feat"><ul>${p.i.map(x=>`<li>${x}</li>`).join('')}</ul>${pr?`<div class="pz">${VEH.map(v=>`<span>${SHORT[v]} <b>${cedi(pr[v])}</b></span>`).join('')}</div>`:''}</div><a class="btn${p.pop?'':' out'}" href="#book" data-k="${k}">Book</a></div>`;}).join('');
+ if(prices)$('pkhead').textContent='Every wash is done at your location. Launch prices, for a limited time.';
+}
+function updateQuote(){
+ const pk=checked('pk'),veh=checked('veh'),n=prices&&prices[pk]?prices[pk][veh]:null;
+ $('quote').hidden=n==null;
+ if(n!=null){$('qt').textContent=`${pk} · ${SHORT[veh]}`;$('qp').textContent=cedi(n);}
+ if(!$('go').disabled)$('go').textContent='Book my wash'+(n!=null?' · '+cedi(n):'');
+}
+// Days for the picker: from the server when available, otherwise the next 14 days with every slot open.
+function localDays(){const out=[];const now=new Date();for(let i=0;i<=14;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);const date=isoD(d);out.push({date,closed:false,slots:SLOTS.map(s=>{const past=i===0&&now.getHours()>=s.start;return{left:past?0:99,past};})});}return out;}
+function renderDays(){
+ const days=(avail||localDays()).filter(d=>!d.slots.every(x=>x.past));const cur=$('dt').value;
+ $('days').innerHTML=days.map(d=>{const[y,m,dd]=d.date.split('-').map(Number);const dt=new Date(y,m-1,dd);const free=d.slots.reduce((a,s)=>a+s.left,0);const off=d.closed||free===0;
+  return `<button type="button" class="day" role="radio" aria-checked="${d.date===cur}" data-d="${d.date}"${off?' disabled':''}><small>${dt.toLocaleDateString('en-GB',{weekday:'short'})}</small><b>${dd}</b><small>${dt.toLocaleDateString('en-GB',{month:'short'})}</small><i>${d.closed?'Closed':free===0?'Full':''}</i></button>`;}).join('');
+ // keep the chosen day if still possible, else pick the first open one
+ const ok=days.find(d=>d.date===cur&&!d.closed&&d.slots.some(s=>s.left>0))||days.find(d=>!d.closed&&d.slots.some(s=>s.left>0));
+ pickDay(ok?ok.date:'');
+}
+function pickDay(date){
+ $('dt').value=date;
+ for(const b of $('days').querySelectorAll('.day'))b.setAttribute('aria-checked',b.dataset.d===date);
+ const day=(avail||localDays()).find(d=>d.date===date);
+ const cur=$('tm').value;
+ $('slots').innerHTML=SLOTS.map((s,i)=>{const left=day?day.slots[i].left:0;const past=day&&day.slots[i].past;const show=past?'Too late today':avail&&left>0&&left<=3?`${left} left`:left>0?'':'Full';
+  return `<button type="button" class="slot" role="radio" aria-checked="${s.l===cur&&left>0}" data-s="${s.l}"${left>0?'':' disabled'}><b>${s.n}</b><small>${s.h}</small><i>${show}</i></button>`;}).join('');
+ if(!day||!day.slots.some((x,i)=>x.left>0&&SLOTS[i].l===cur))$('tm').value='';
+ $('slotHint').textContent=!date?'No days are open right now. Please call or WhatsApp us.':'';
+}
+$('days').addEventListener('click',e=>{const b=e.target.closest('.day');if(b&&!b.disabled)pickDay(b.dataset.d);});
+$('slots').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b||b.disabled)return;$('tm').value=b.dataset.s;for(const x of $('slots').querySelectorAll('.slot'))x.setAttribute('aria-checked',x===b);});
+// arrow keys move between options like a normal radio group
+for(const g of ['days','slots'])$(g).addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const items=[...$(g).querySelectorAll('button:not(:disabled)')];const i=items.indexOf(document.activeElement);if(i<0)return;const n=items[(i+(e.key==='ArrowRight'?1:-1)+items.length)%items.length];n.focus();n.click();e.preventDefault();});
+
+async function loadSettings(){
+ try{const r=await fetch('/api/settings',{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();prices=j.prices;avail=j.availability;}catch(_){/* site still works without the server */}
+ renderPackages();renderDays();updateQuote();
+}
+
 $('pkc').innerHTML=PK.map(p=>`<label class="chip"><input type="radio" name="pk" value="${p.n}"${p.pop?' checked':''}><span>${p.n}</span></label>`).join('');
 $('veh').innerHTML=VEH.map((v,k)=>`<label class="chip"><input type="radio" name="veh" value="${v}"${k===0?' checked':''}><span>${v}</span></label>`).join('');
 $('plc').innerHTML=PLC.map((v,k)=>`<label class="chip"><input type="radio" name="plc" value="${v}"${k===0?' checked':''}><span>${v}</span></label>`).join('');
-$('pk').addEventListener('click',e=>{const a=e.target.closest('a[data-k]');if(!a)return;const r=document.querySelectorAll('input[name=pk]')[+a.dataset.k];if(r)r.checked=true;});
-const t=new Date();$('dt').min=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
-const nice=v=>{const[y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});};
+$('pk').addEventListener('click',e=>{const a=e.target.closest('a[data-k]');if(!a)return;const r=document.querySelectorAll('input[name=pk]')[+a.dataset.k];if(r){r.checked=true;updateQuote();}});
+$('pkc').addEventListener('change',updateQuote);$('veh').addEventListener('change',updateQuote);
+renderPackages();renderDays();updateQuote();loadSettings();
 let msg='';
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();
  const v={pk:(document.querySelector('input[name=pk]:checked')||{}).value,veh:(document.querySelector('input[name=veh]:checked')||{}).value,nm:$('nm').value.trim(),ph:$('ph').value.trim(),dt:$('dt').value,tm:$('tm').value,loc:$('loc').value.trim(),plc:(document.querySelector('input[name=plc]:checked')||{}).value,gps:$('gps').value.trim().toUpperCase(),lm:$('lm').value.trim(),nt:$('nt').value.trim()};
  const miss=[['nm','your name'],['ph','your phone number'],['dt','a day'],['tm','a time'],['loc','your location on the map']].filter(([k])=>!v[k]);
- if(miss.length){$('err').textContent='Please add '+miss.map(m=>m[1]).join(', ')+'.';($(miss[0][0]).type==='hidden'?$('q'):$(miss[0][0])).focus();$('done').classList.remove('on');return;}
+ if(miss.length){$('err').textContent='Please add '+miss.map(m=>m[1]).join(', ')+'.';const fk={dt:'days',tm:'slots',loc:'q'}[miss[0][0]];(fk?($(fk).querySelector('button:not(:disabled)')||$(fk)):$(miss[0][0])).focus();$('done').classList.remove('on');return;}
  $('err').textContent='';
- const base=`Package: ${v.pk}\nVehicle: ${v.veh}\nDay: ${nice(v.dt)}\nTime: ${v.tm}\nLocation (${v.plc}): ${addrText}\nMap pin: https://www.google.com/maps?q=${pos.lat.toFixed(6)},${pos.lng.toFixed(6)}`+(v.lm?`\nDirections: ${v.lm}`:'')+(v.gps?`\nGhanaPost GPS: ${v.gps}`:'')+`\nName: ${v.nm}\nPhone: ${v.ph}`+(v.nt?`\nNotes: ${v.nt}`:'');
+ const qn=prices&&prices[v.pk]?prices[v.pk][v.veh]:null;
+ const base=`Package: ${v.pk}\nVehicle: ${v.veh}`+(qn!=null?`\nPrice: ${cedi(qn)}`:'')+`\nDay: ${nice(v.dt)}\nTime: ${v.tm}\nLocation (${v.plc}): ${addrText}\nMap pin: https://www.google.com/maps?q=${pos.lat.toFixed(6)},${pos.lng.toFixed(6)}`+(v.lm?`\nDirections: ${v.lm}`:'')+(v.gps?`\nGhanaPost GPS: ${v.gps}`:'')+`\nName: ${v.nm}\nPhone: ${v.ph}`+(v.nt?`\nNotes: ${v.nt}`:'');
  const go=$('go');go.disabled=true;go.textContent='Booking…';
  let ref='',failMsg='';
  try{
@@ -324,15 +387,15 @@ $('f').addEventListener('submit',async e=>{
   clearTimeout(to);
   const j=await r.json().catch(()=>({}));
   if(r.ok&&j.ref)ref=j.ref;
-  else if(r.status===400&&j.error){$('err').textContent=j.error;go.disabled=false;go.textContent='Book my wash';return;}
+  else if((r.status===400||r.status===409)&&j.error){$('err').textContent=j.error;go.disabled=false;updateQuote();if(r.status===409){await loadSettings();$('slots').scrollIntoView({block:'center',behavior:'smooth'});}return;}
   else failMsg=j.error||'';
  }catch(_){}
- go.disabled=false;go.textContent='Book my wash';
+ go.disabled=false;updateQuote();
  const d=$('done');
  if(ref){
   msg=`Hello DoorStep Shine, I just booked a wash on your website.\n\nBooking ref: ${ref}\n`+base;
   $('okt').innerHTML='Booking received. Your reference is <b>'+ref+'</b>';
-  $('oks').textContent="We'll message you on WhatsApp shortly to confirm your time and price.";
+  $('oks').textContent=(qn!=null?`Price: ${cedi(qn)}. `:'')+"We'll message you on WhatsApp shortly to confirm.";loadSettings();
   $('dn').textContent='Want a faster reply? Send your booking on WhatsApp too, then drop your location pin in the chat.';
   d.classList.remove('fail');go.hidden=true;$('again').hidden=false;
  }else{
