@@ -1,7 +1,7 @@
 // /api/settings
 //   GET  public: prices, opening days and which time slots are still free
 //   PUT  admin:  change prices, washes per slot, closed days, booking window
-const { pipeline, send, readBody, handler, requireAdmin, isAdmin } = require('./_lib/util');
+const { pipeline, send, readBody, handler, requireAdmin, isAdmin, HttpError } = require('./_lib/util');
 const { PACKAGES, VEHICLES, SLOTS, getSettings, saveSettings, todayIso, isClosed, slotStarted, slotKey } = require('./_lib/catalog');
 const wa = require('./_lib/whatsapp');
 
@@ -26,6 +26,9 @@ async function publicView(s) {
     vehicles: VEHICLES,
     slots: SLOTS.map(x => x.label),
     prices: s.showPrices ? s.prices : null,
+    addons: s.addons.map(a => ({ id: a.id, name: a.name, price: s.showPrices ? a.price : null })),
+    loyaltyEvery: s.loyaltyEvery,
+    area: s.area.on ? { name: s.area.name, lat: s.area.lat, lng: s.area.lng, freeKm: s.area.freeKm, maxKm: s.area.maxKm, travelFee: s.area.travelFee } : null,
     availability
   };
 }
@@ -36,6 +39,15 @@ module.exports = handler({
     const out = await publicView(s);
     if (isAdmin(req)) out.admin = { ...s, whatsapp: wa.enabled(), owner: !!process.env.OWNER_WHATSAPP };
     send(res, 200, out);
+  },
+
+  // POST { action: 'test_whatsapp' } -> sends a test message to OWNER_WHATSAPP
+  async POST(req, res) {
+    requireAdmin(req);
+    const b = await readBody(req);
+    if (b.action !== 'test_whatsapp') throw new HttpError(400, 'Unknown action.');
+    try { send(res, 200, { ok: true, to: await wa.testMessage() }); }
+    catch (e) { throw new HttpError(400, e.message); }
   },
 
   async PUT(req, res) {

@@ -8,9 +8,13 @@ Hosted on Vercel. No build step and no npm packages.
 - `admin/index.html`: the admin page at `/admin`, where bookings arrive
 - `api/bookings.js`: saves bookings from the form and lets the admin list and update them
 - `api/session.js`: admin sign in and sign out
-- `api/settings.js`: prices, opening days and free time slots (admin can change them)
+- `api/settings.js`: prices, extras, opening days, service area and free time slots (admin can change them)
+- `api/promos.js`: promo codes
+- `api/leads.js`: business and fleet enquiries
 - `api/_lib/catalog.js`: packages, vehicles, time slots and default settings
 - `api/_lib/whatsapp.js`: automatic WhatsApp messages
+- `api/_lib/promos.js`: promo code rules
+- `manifest.webmanifest`, `admin/manifest.webmanifest`, `icons/`: lets people add the site and the admin to their home screen
 - `api/_lib/util.js`: shared code (storage, password check, rate limits)
 - `hero.jpg`, `favicon.svg`: images
 
@@ -24,8 +28,8 @@ Hosted on Vercel. No build step and no npm packages.
    `ADMIN_PASSWORD` with a long password only you know.
 4. **Deployments** → open the latest one → **⋯ → Redeploy**, so the new settings apply.
 5. Open `https://<your-site>/admin`, sign in, and keep that tab or bookmark on your phone.
-6. In `/admin` tap **Settings** and set your **real prices**, washes per time slot, and the days
-   you're closed. The prices in the code are placeholders.
+6. In `/admin` open **Settings** and set your **real prices and extras**, washes per time slot, the days
+   you're closed, the loyalty reward and your service area. The prices in the code are placeholders.
 
 Changing `ADMIN_PASSWORD` later (then redeploying) signs every device out.
 
@@ -43,12 +47,37 @@ Changing `ADMIN_PASSWORD` later (then redeploying) signs every device out.
 6. **Cancel** frees the slot so someone else can book it.
 7. **Export CSV** downloads all bookings for Excel or Google Sheets.
 
+### Admin sections
+- **Bookings**: the day-by-day list, with search, filters and CSV export.
+- **Business**: enquiries from the "For businesses and fleets" form. Mark them Contacted, Won or Lost.
+- **Promo codes**: create codes (percent or cedis off, optional limit and expiry), pause them, and
+  copy a link like `https://<your-site>/?promo=LAUNCH20` that applies the code for the customer.
+  Each code shows how often it was used and how much discount it gave.
+- **Reports**: this week, last week, this month, last month or 90 days. Money earned, washes,
+  average per wash, bookings still to come, cancellations, new vs returning customers, extras,
+  and charts for packages, vehicles, busiest days, time slots, promo codes and business enquiries.
+- **Settings**: see below.
+
 ### Settings (in `/admin`)
 - **Prices** for each package and vehicle size, and whether to show them on the site.
 - **Washes per time slot**: how many cars your team can do in one slot (default 2).
   Set it to 0 to stop bookings without closing the day.
 - **Closed every week on** (for example Sunday) and **closed on these dates** (holidays).
 - **Book up to … days ahead** (default 21).
+- **Extras** customers can tick (engine bay, seat shampoo…), with prices. Add, rename or remove them.
+- **Loyalty reward**: every Nth booking from the same phone number gets the package free
+  (default 5; 0 turns it off). Extras and travel are still charged. Cancelling a booking takes it off the count.
+- **Service area**: tap the map to set your base, then set the free travel distance, the furthest
+  distance you go, and the travel fee. Customers see the area on the map and the fee in their total;
+  pins beyond the furthest distance can't book online.
+
+### For returning customers
+Customers can tick **Remember my details on this phone**. Next time the form is already filled in
+(name, phone, vehicle, map pin). This is stored only in their browser, never looked up by phone number.
+
+### Add to home screen
+On Android (Chrome) use the menu → **Add to Home screen** / **Install app**; on iPhone (Safari) tap
+Share → **Add to Home Screen**. Do this on `/admin` on your own phone to get a "Bookings" app icon.
 
 ## Automatic WhatsApp messages (optional)
 Uses Meta's WhatsApp Business Platform (Cloud API). Meta charges per message after a free allowance;
@@ -86,8 +115,10 @@ check current prices for Ghana in Meta's pricing page.
    - Optional: `WHATSAPP_TEMPLATE_LANG` (default `en`), `WHATSAPP_API_VERSION` (default `v23.0`),
      and `WA_TPL_RECEIVED`, `WA_TPL_CONFIRMED`, `WA_TPL_ON_THE_WAY`, `WA_TPL_DONE`,
      `WA_TPL_CANCELLED`, `WA_TPL_OWNER` if you named the templates differently.
-6. Redeploy. **Settings** in `/admin` shows whether automatic WhatsApp is on, and each booking
-   lists the messages sent (or why one failed).
+6. Redeploy. **Settings** in `/admin` shows whether automatic WhatsApp is on. Tap
+   **Send a test message to my WhatsApp**: it sends Meta's ready-made "Hello World" template to
+   `OWNER_WHATSAPP`, so you can check the connection before your own templates are approved.
+   Each booking lists the messages sent (or why one failed).
 
 A failed message never stops a booking. Until WhatsApp is set up, the admin page shows the manual
 green WhatsApp button instead.

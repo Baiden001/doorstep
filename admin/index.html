@@ -6,11 +6,17 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Bookings · DoorStep Shine</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="manifest" href="/admin/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/admin-192.png">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-title" content="Bookings">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Krona+One&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#0c0e10);--card:light-dark(#ffffff,#15191c);--ink:light-dark(#111111,#f2f4f6);--mute:light-dark(#5a6270,#a9b2bd);--line:light-dark(#e3e7eb,#262b30);--teal:light-dark(#0A7F8F,#22D3EE);--aqua:#22D3EE;--new:light-dark(#0A7F8F,#22D3EE);--conf:light-dark(#1f7a3a,#5ad07d);--done:light-dark(#6b7280,#9aa3ad);--canc:light-dark(#c0392b,#ff7b6b)}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 'Outfit',system-ui,sans-serif}
 h1,h2{margin:0;font-weight:400}
 p{margin:0}
@@ -33,7 +39,7 @@ textarea{min-height:64px;resize:vertical}
 .err{color:var(--canc);font-size:14px;min-height:1em}
 /* app */
 #app{display:none}
-header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:1100;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .bar{max-width:1100px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .bar .r{display:flex;gap:8px;align-items:center}
 .live{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
@@ -46,6 +52,7 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
 .stat b{display:block;font:400 26px 'Krona One',sans-serif;line-height:1.2}
 .stat span{font-size:14px;color:var(--mute)}
 .stat.hl b{color:var(--teal)}
+.stat .cmp{display:block;margin-top:2px}
 @media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -108,6 +115,28 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:500;font-size:15px;margi
 .msgs{font-size:13px;color:var(--mute);display:grid;gap:2px}
 .msgs .bad{color:var(--canc)}
 .quoted{font-size:12px;color:var(--mute)}
+.tabs{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs a{flex:none;padding:10px 12px;text-decoration:none;color:var(--mute);font-weight:500;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--ink)}
+.tabs em{font-style:normal;background:var(--teal);color:var(--card);border-radius:999px;font-size:12px;padding:1px 7px;margin-left:6px}.tabs em:empty{display:none}
+.view>.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.view>.ph h2,.view .panel h2{font:400 18px 'Krona One',sans-serif}
+.exed{display:grid;gap:8px}.exrow{display:grid;grid-template-columns:minmax(0,1fr) 100px 40px;gap:6px}
+.exrow button{border:1px solid var(--line);background:var(--card);border-radius:12px;cursor:pointer;font-size:18px}
+#armap{height:280px;border-radius:14px;border:1px solid var(--line);margin:6px 0 4px;z-index:0}
+.suffix select{width:auto}
+.pform{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:12px}.pform .wide{grid-column:1/-1}
+small{font-weight:400;color:var(--mute)}
+.pcard .big{font:400 20px 'Krona One',sans-serif;letter-spacing:.03em}
+.bar2{height:8px;border-radius:999px;background:var(--line);overflow:hidden}.bar2 i{display:block;height:100%;background:var(--teal);border-radius:999px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px;margin-top:12px}
+.rcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px;align-content:start}
+.rcard h3{font-size:15px;font-weight:600;margin:0}
+.rrow{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.rrow span:last-child{color:var(--mute);text-align:right;white-space:nowrap}
+.cmp{font-size:13px;color:var(--mute)}.cmp.up{color:var(--conf)}.cmp.down{color:var(--canc)}
+.extra-line{font-size:14px;color:var(--mute)}
+.tagr{font-size:12px;font-weight:600;color:var(--teal);background:color-mix(in srgb,var(--aqua) 15%,transparent);padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -128,13 +157,13 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:500;font-size:15px;margi
 <a class="logo" href="/"><svg width="32" height="32" aria-hidden="true"><image href="/favicon.svg" width="32" height="32"/></svg><b>DOORSTEP <span>SHINE</span></b></a>
 <div class="r">
 <span class="live" id="live"><i></i><span>Live</span></span>
-<button class="btn out sm" id="setb" type="button" aria-expanded="false" aria-controls="settings">Settings</button>
-<button class="btn out sm" id="csv" type="button">Export CSV</button>
 <button class="btn out sm" id="out" type="button">Sign out</button>
 </div>
-</div></header>
+</div>
+<nav class="tabs" aria-label="Sections"><a href="#bookings" data-v="bookings">Bookings<em id="tNew"></em></a><a href="#business" data-v="business">Business<em id="tLead"></em></a><a href="#promos" data-v="promos">Promo codes</a><a href="#reports" data-v="reports">Reports</a><a href="#settings" data-v="settings">Settings</a></nav>
+</header>
 <main>
-<section class="panel" id="settings" hidden>
+<section class="view" id="v-settings" hidden><div class="panel">
 <div class="ph"><h2>Settings</h2><p class="hint">Changes show on the website straight away.</p></div>
 <form id="sf">
 <h3>Prices (GH₵)</h3>
@@ -147,12 +176,33 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:500;font-size:15px;margi
 </div>
 <fieldset><legend>Closed every week on</legend><div class="wk" id="wk"></div></fieldset>
 <fieldset><legend>Closed on these dates</legend><div class="cd"><input type="date" id="cdIn" aria-label="Date to close"><button class="btn out sm" type="button" id="cdAdd">Close this day</button></div><div class="cdl" id="cdl"></div></fieldset>
-<h3>Automatic WhatsApp</h3>
-<p class="hint" id="waState"></p>
-<div class="acts"><button class="btn" type="submit">Save settings</button><button class="btn out" type="button" id="setx">Close</button></div>
+<h3>Extras customers can add</h3>
+<div class="exed" id="exed"></div>
+<button class="btn out sm" type="button" id="exAdd">Add an extra</button>
+<h3>Loyalty reward</h3>
+<label>Every<span class="suffix"><input type="number" id="loyal" min="0" max="50" step="1" inputmode="numeric"><span>th booking, the package is free (0 = off). Counted by phone number.</span></span></label>
+<h3>Service area</h3>
+<label class="tick"><input type="checkbox" id="arOn"> Only take bookings inside this area</label>
+<p class="hint">Tap the map to set your base. Bookings further than the free distance pay the travel fee; beyond the furthest distance they can't book online.</p>
+<div id="armap"></div>
+<div class="sgrid">
+<label>Area name<input id="arName" placeholder="e.g. Accra"></label>
+<label>Free travel up to<span class="suffix"><input type="number" id="arFree" min="0" step="0.5" inputmode="decimal"><span>km</span></span></label>
+<label>Furthest we go<span class="suffix"><input type="number" id="arMax" min="0.5" step="0.5" inputmode="decimal"><span>km</span></span></label>
+<label>Travel fee<span class="suffix"><span>GH₵</span><input type="number" id="arFee" min="0" step="1" inputmode="decimal"></span></label>
+</div>
+<div class="acts"><button class="btn" type="submit">Save settings</button></div>
 <p class="err" id="serr" role="alert"></p>
 </form>
+</div>
+<div class="panel">
+<div class="ph"><h2>Automatic WhatsApp</h2></div>
+<p class="hint" id="waState"></p>
+<div class="acts" style="margin-top:12px"><button class="btn out sm" type="button" id="waTest">Send a test message to my WhatsApp</button></div>
+<p class="hint" id="waTestMsg" aria-live="polite"></p>
+</div>
 </section>
+<section class="view" id="v-bookings">
 <div class="stats">
 <div class="stat hl"><b id="sNew">0</b><span>New, need confirming</span></div>
 <div class="stat"><b id="sToday">0</b><span>Washes today</span></div>
@@ -162,12 +212,42 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:500;font-size:15px;margi
 <div class="tools">
 <div class="chips" id="filters" role="group" aria-label="Show"></div>
 <input class="search" id="q" type="search" placeholder="Search name, phone, ref, area…" aria-label="Search bookings">
+<button class="btn out sm" id="csv" type="button">Export CSV</button>
 </div>
 <div id="out-list"></div>
+</section>
+
+<section class="view" id="v-business" hidden>
+<div class="ph"><h2>Business enquiries</h2><p class="hint">From the “For businesses and fleets” form on the website.</p></div>
+<div class="chips" id="lfilters" role="group" aria-label="Show"></div>
+<div class="list" id="leads"></div>
+</section>
+
+<section class="view" id="v-promos" hidden>
+<div class="panel">
+<div class="ph"><h2>New promo code</h2><p class="hint">Share a code, or a link that applies it for the customer.</p></div>
+<form id="pf" class="pform">
+<label>Code<input id="pcode" placeholder="LAUNCH20" autocapitalize="characters" required></label>
+<label>Discount<span class="suffix"><input type="number" id="pval" min="1" step="1" inputmode="decimal" required><select id="ptype" aria-label="Discount type"><option value="percent">% off</option><option value="amount">GH₵ off</option></select></span></label>
+<label>Max uses <small>0 = no limit</small><input type="number" id="pmax" min="0" step="1" value="0" inputmode="numeric"></label>
+<label>Expires <small>Optional</small><input type="date" id="pexp"></label>
+<label class="wide">Note <small>Where you're using it, e.g. "Flyers East Legon"</small><input id="pnote"></label>
+<div class="acts wide"><button class="btn" type="submit">Save code</button></div>
+<p class="err wide" id="perr" role="alert"></p>
+</form>
+</div>
+<div class="list" id="promos"></div>
+</section>
+
+<section class="view" id="v-reports" hidden>
+<div class="ph"><h2>Reports</h2><div class="chips" id="rper" role="group" aria-label="Period"></div></div>
+<div id="report"></div>
+</section>
 </main>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -175,7 +255,8 @@ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const SLOT_ORDER=['Morning','Midday','Afternoon'];
 const STATUS_LABEL={new:'New',confirmed:'Confirmed',done:'Done',cancelled:'Cancelled'};
 const FILTERS=[['active','To do'],['new','New'],['confirmed','Confirmed'],['today','Today'],['done','Done'],['cancelled','Cancelled'],['all','All']];
-let all=[],filter='active',known=null,timer=0,baseTitle=document.title,waOn=false,cfg=null;
+let all=[],filter='active',known=null,timer=0,baseTitle=document.title,waOn=false,cfg=null,leads=[],leadFilter='open',promoList=[],period='week';
+const ordinal=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
 const EVENT_LABEL={received:'Booking received',confirmed:'Confirmation',on_the_way:'On our way',done:'Thank you',cancelled:'Cancellation',owner_alert:'Alert to you'};
 
 const api=async(path,opt={})=>{
@@ -202,7 +283,7 @@ const confirmMsg=b=>`Hello ${b.name.split(' ')[0]}, this is DoorStep Shine. Your
 
 // ---------- auth ----------
 function showLogin(){clearInterval(timer);$('app').style.display='none';$('login').style.display='grid';setTimeout(()=>$('pw').focus(),50);}
-function showApp(){$('login').style.display='none';$('app').style.display='block';load();clearInterval(timer);timer=setInterval(load,30000);}
+function showApp(){$('login').style.display='none';$('app').style.display='block';load();loadLeads();route();clearInterval(timer);timer=setInterval(()=>{load();loadLeads();},30000);}
 $('lf').addEventListener('submit',async e=>{
  e.preventDefault();$('lerr').textContent='';
  try{await api('/api/session',{method:'POST',body:JSON.stringify({password:$('pw').value})});$('pw').value='';showApp();}
@@ -218,7 +299,8 @@ async function load(){
   known=new Set(bookings.map(b=>b.ref));
   all=bookings;
   $('live').classList.remove('off');$('live').lastChild.textContent='Live';
-  render(new Set(fresh.map(b=>b.ref)));
+  render(new Set(fresh.map(b=>b.ref)));$('tNew').textContent=all.filter(b=>b.status==='new').length||'';
+  if(!$('v-reports').hidden)renderReport();
   if(fresh.length){toast(fresh.length===1?`New booking from ${fresh[0].name}`:`${fresh.length} new bookings`);ding();}
  }catch(err){
   if($('app').style.display!=='none'){$('live').classList.add('off');$('live').lastChild.textContent='Offline, retrying';}
@@ -269,14 +351,16 @@ function card(b,fresh){
  const st=b.status;
  const next=st==='new'?`<button class="btn sm" data-act="status" data-v="confirmed">Mark confirmed</button>`:st==='confirmed'?`<button class="btn sm" data-act="status" data-v="done">Mark done</button>`:`<button class="btn out sm" data-act="status" data-v="${st==='done'?'confirmed':'new'}">Reopen</button>`;
  return `<article class="card${fresh?' fresh':''}" data-s="${st}" data-ref="${esc(b.ref)}">
-<div class="top"><div class="who"><b>${esc(b.name)}</b><a href="tel:${esc(b.phone.replace(/[^\d+]/g,''))}">${esc(b.phone)}</a></div><span class="pill ${st}">${STATUS_LABEL[st]}</span></div>
+<div class="top"><div class="who"><b>${esc(b.name)}${b.loyalty?'<span class="tagr">Free wash</span>':b.loyaltyCount>1?`<span class="tagr">${ordinal(b.loyaltyCount)} booking</span>`:''}</b><a href="tel:${esc(b.phone.replace(/[^\d+]/g,''))}">${esc(b.phone)}</a></div><span class="pill ${st}">${STATUS_LABEL[st]}</span></div>
 <dl class="meta">
 <div><dt>Package</dt><dd>${esc(b.package)}</dd></div>
 <div><dt>Vehicle</dt><dd>${esc(b.vehicle)}</dd></div>
+${b.addons?.length?`<div><dt>Extras</dt><dd>${b.addons.map(a=>esc(a.name)).join(', ')}</dd></div>`:''}
 <div><dt>When</dt><dd>${esc(dayLabel(b.day))}, ${esc(b.slot)}</dd></div>
 ${b.notes?`<div><dt>Notes</dt><dd>${esc(b.notes)}</dd></div>`:''}
 </dl>
 <div class="where"><span>${esc(b.place)} · ${esc(b.address)}</span>${b.landmark?`<span>${esc(b.landmark)}</span>`:''}${b.gps?`<span>GPS: ${esc(b.gps)}</span>`:''}<span><a href="${map}" target="_blank" rel="noopener">Open map</a> · <a href="${nav}" target="_blank" rel="noopener">Directions</a></span></div>
+${breakdown(b)}
 <div class="edit">
 <label>Price${b.quote!=null&&b.price!==b.quote?` <span class="quoted">(quoted ${cedi(b.quote)})</span>`:''}<span class="money"><span>GH₵</span><input type="number" inputmode="decimal" min="0" step="1" data-f="price" value="${b.price??''}" placeholder="0"></span></label>
 <label>Team note<input data-f="adminNote" value="${esc(b.adminNote)}" placeholder="Only you see this"></label>
@@ -305,7 +389,21 @@ const sentNote=()=>{const s=update.lastSent;if(!s.length)return'';return s.every
 // ---------- settings ----------
 const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const SHORTV={'Saloon / hatchback':'Saloon','SUV / 4x4':'SUV','Pickup / van':'Pickup'};
-let closedDates=[];
+let closedDates=[],extras=[],arCenter=null,arMap=null,arLayers=[];
+function drawExtras(){$('exed').innerHTML=extras.map((x,i)=>`<div class="exrow"><input data-ei="${i}" data-k="name" value="${esc(x.name)}" placeholder="Name" aria-label="Extra name"><span class="money"><span>GH₵</span><input type="number" min="0" step="1" inputmode="decimal" data-ei="${i}" data-k="price" value="${x.price??''}" aria-label="Extra price"></span><button type="button" data-erm="${i}" aria-label="Remove ${esc(x.name)}">✕</button></div>`).join('')||'<p class="hint">No extras.</p>';}
+$('exed').addEventListener('input',e=>{const i=e.target.dataset.ei;if(i==null)return;extras[i][e.target.dataset.k]=e.target.value;});
+$('exed').addEventListener('click',e=>{const b=e.target.closest('[data-erm]');if(!b)return;extras.splice(+b.dataset.erm,1);drawExtras();});
+$('exAdd').addEventListener('click',()=>{extras.push({name:'',price:''});drawExtras();$('exed').querySelector('.exrow:last-child input').focus();});
+function initAreaMap(){
+ if(!window.L)return;
+ if(!arMap){arMap=L.map('armap').setView([arCenter.lat,arCenter.lng],10);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(arMap);
+  arMap.on('click',e=>{arCenter={lat:+e.latlng.lat.toFixed(6),lng:+e.latlng.lng.toFixed(6)};drawArea();});
+  for(const id of ['arFree','arMax'])$(id).addEventListener('input',drawArea);}
+ setTimeout(()=>{arMap.invalidateSize();drawArea();arMap.fitBounds(arLayers[0]?.getBounds()||arMap.getBounds(),{padding:[10,10]});},50);
+}
+function drawArea(){if(!arMap)return;arLayers.forEach(l=>l.remove());const mx=Number($('arMax').value)||0,fr=Number($('arFree').value)||0;
+ arLayers=[L.circle([arCenter.lat,arCenter.lng],{radius:mx*1000,color:'#0A7F8F',weight:1.5,fillOpacity:.06}),L.circle([arCenter.lat,arCenter.lng],{radius:fr*1000,color:'#22D3EE',weight:1,dashArray:'5 5',fillOpacity:.08}),L.circleMarker([arCenter.lat,arCenter.lng],{radius:6,color:'#111',fillColor:'#22D3EE',fillOpacity:1})].map(l=>l.addTo(arMap));}
+$('waTest').addEventListener('click',async()=>{const m=$('waTestMsg');m.textContent='Sending…';try{const j=await api('/api/settings',{method:'POST',body:JSON.stringify({action:'test_whatsapp'})});m.textContent=`Sent to +${j.to}. Check your WhatsApp: you should get Meta's "Hello World" message.`;}catch(err){m.textContent='Not sent: '+err.message;}});
 async function loadSettings(){const j=await api('/api/settings');cfg=j;fillSettings(j.admin,j);}
 function fillSettings(a,j){
  cfg.admin=a;
@@ -314,21 +412,149 @@ function fillSettings(a,j){
  $('showPrices').checked=a.showPrices;$('cap').value=a.capacity;$('ahead').value=a.bookAheadDays;
  $('wk').innerHTML=WD.map((d,i)=>`<label><input type="checkbox" value="${i}"${a.closedWeekdays.includes(i)?' checked':''}>${d}</label>`).join('');
  closedDates=[...a.closedDates];drawClosed();
+ extras=a.addons.map(x=>({...x}));drawExtras();
+ $('loyal').value=a.loyaltyEvery;
+ const ar=a.area;$('arOn').checked=ar.on;$('arName').value=ar.name;$('arFree').value=ar.freeKm;$('arMax').value=ar.maxKm;$('arFee').value=ar.travelFee;arCenter={lat:ar.lat,lng:ar.lng};initAreaMap();
  $('waState').innerHTML=a.whatsapp?`On. Customers get automatic messages when they book, when you confirm, when you tap “On our way”, when you mark done, and if you cancel.${a.owner?' You also get an alert for every new booking.':' Add OWNER_WHATSAPP in Vercel to get an alert for every new booking.'}`:'Off. Set WHATSAPP_TOKEN and WHATSAPP_PHONE_ID in Vercel to turn it on (see README). Until then, use the green WhatsApp button on each booking.';
 }
 function drawClosed(){$('cdl').innerHTML=closedDates.length?closedDates.map(d=>`<button type="button" data-d="${d}" aria-label="Reopen ${esc(dayLabel(d))}">${esc(dayLabel(d))} ✕</button>`).join(''):'<span class="hint">None</span>';}
 $('cdAdd').addEventListener('click',()=>{const d=$('cdIn').value;if(d&&d>=today()&&!closedDates.includes(d)){closedDates.push(d);closedDates.sort();drawClosed();}$('cdIn').value='';});
 $('cdl').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;closedDates=closedDates.filter(x=>x!==b.dataset.d);drawClosed();});
-$('setb').addEventListener('click',async()=>{const p=$('settings');if(!p.hidden){p.hidden=true;$('setb').setAttribute('aria-expanded','false');return;}try{await loadSettings();p.hidden=false;$('setb').setAttribute('aria-expanded','true');p.scrollIntoView({behavior:'smooth'});}catch(err){toast(err.message);}});
-$('setx').addEventListener('click',()=>{$('settings').hidden=true;$('setb').setAttribute('aria-expanded','false');});
 $('sf').addEventListener('submit',async e=>{
  e.preventDefault();$('serr').textContent='';
  const prices={};for(const i of $('ptable').querySelectorAll('input')){(prices[i.dataset.p]??={})[i.dataset.v]=i.value===''?NaN:Number(i.value);}
  try{
-  const {admin}=await api('/api/settings',{method:'PUT',body:JSON.stringify({prices,showPrices:$('showPrices').checked,capacity:Number($('cap').value),bookAheadDays:Number($('ahead').value),closedWeekdays:[...$('wk').querySelectorAll('input:checked')].map(i=>+i.value),closedDates})});
+  const {admin}=await api('/api/settings',{method:'PUT',body:JSON.stringify({prices,showPrices:$('showPrices').checked,capacity:Number($('cap').value),bookAheadDays:Number($('ahead').value),addons:extras.filter(x=>String(x.name).trim()||x.price!=='').map(x=>({id:x.id,name:x.name,price:x.price===''?null:x.price})),loyaltyEvery:Number($('loyal').value),area:{on:$('arOn').checked,name:$('arName').value,lat:arCenter.lat,lng:arCenter.lng,freeKm:$('arFree').value,maxKm:$('arMax').value,travelFee:$('arFee').value},closedWeekdays:[...$('wk').querySelectorAll('input:checked')].map(i=>+i.value),closedDates})});
   fillSettings(admin,cfg);toast('Settings saved');
  }catch(err){$('serr').textContent=err.message;}
 });
+
+function breakdown(b){
+ if(!(b.addons?.length||b.travel||b.promoOff||b.loyalty))return'';
+ const parts=[`${esc(b.package)} ${cedi(b.basePrice??0)}`,...(b.addons||[]).map(a=>`${esc(a.name)} ${cedi(a.price)}`)];
+ if(b.travel)parts.push(`travel${b.km!=null?' ('+Math.round(b.km)+' km)':''} ${cedi(b.travel)}`);
+ let t=parts.join(' + ');
+ if(b.loyalty)t+=` − loyalty ${cedi(b.loyalty)}`;
+ if(b.promoOff)t+=` − ${esc(b.promo)} ${cedi(b.promoOff)}`;
+ return `<p class="extra-line">${t} = <b>${cedi(b.quote)}</b></p>`;
+}
+
+// ---------- views ----------
+const VIEWS=['bookings','business','promos','reports','settings'];
+function route(){
+ const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'bookings';
+ for(const x of VIEWS)$('v-'+x).hidden=x!==v;
+ for(const a of document.querySelectorAll('.tabs a'))a.toggleAttribute('aria-current',a.dataset.v===v),a.dataset.v===v&&a.setAttribute('aria-current','page');
+ if(v==='settings')loadSettings().catch(err=>toast(err.message));
+ if(v==='promos')loadPromos();
+ if(v==='business')loadLeads();
+ if(v==='reports')renderReport();
+}
+addEventListener('hashchange',()=>{if($('app').style.display==='block')route();});
+
+// ---------- business enquiries ----------
+const LSTAT={new:'New',contacted:'Contacted',won:'Won',lost:'Lost'};
+async function loadLeads(){try{const j=await api('/api/leads');leads=j.leads;$('tLead').textContent=leads.filter(l=>l.status==='new').length||'';if(!$('v-business').hidden)renderLeads();}catch(_){}}
+function renderLeads(){
+ const LF=[['open','Open'],['new','New'],['contacted','Contacted'],['won','Won'],['lost','Lost'],['all','All']];
+ const match=l=>leadFilter==='all'||(leadFilter==='open'?(l.status==='new'||l.status==='contacted'):l.status===leadFilter);
+ $('lfilters').innerHTML=LF.map(([k,t])=>`<button type="button" class="chip" data-f="${k}" aria-pressed="${k===leadFilter}">${t}<em>${leads.filter(l=>k==='all'||(k==='open'?(l.status==='new'||l.status==='contacted'):l.status===k)).length}</em></button>`).join('');
+ const rows=leads.filter(match);
+ $('leads').innerHTML=rows.length?rows.map(l=>`<article class="card" data-s="${l.status==='won'?'confirmed':l.status==='lost'?'cancelled':l.status==='contacted'?'done':'new'}" data-id="${l.id}">
+<div class="top"><div class="who"><b>${esc(l.company)}</b><span>${esc(l.contact)} · <a href="tel:${esc(l.phone.replace(/[^\d+]/g,''))}">${esc(l.phone)}</a></span>${l.email?`<a href="mailto:${esc(l.email)}">${esc(l.email)}</a>`:''}</div><span class="pill ${l.status==='won'?'confirmed':l.status==='lost'?'cancelled':'new'}">${LSTAT[l.status]}</span></div>
+<dl class="meta"><div><dt>Cars</dt><dd>${l.cars}</dd></div><div><dt>How often</dt><dd>${esc(l.frequency)}</dd></div><div><dt>Where</dt><dd>${esc(l.location)}</dd></div>${l.notes?`<div><dt>Notes</dt><dd>${esc(l.notes)}</dd></div>`:''}</dl>
+<label>Team note<input data-lf="adminNote" value="${esc(l.adminNote)}" placeholder="Quote sent, follow up Friday…"></label>
+<div class="acts"><a class="btn wa sm" href="https://wa.me/${waNum(l.phone)}?text=${encodeURIComponent(`Hello ${l.contact.split(' ')[0]}, this is DoorStep Shine about washing ${l.cars} car${l.cars>1?'s':''} for ${l.company}.`)}" target="_blank" rel="noopener">WhatsApp</a>
+${['contacted','won','lost'].filter(x=>x!==l.status).map(x=>`<button class="btn out sm" data-ls="${x}">${LSTAT[x]}</button>`).join('')}</div>
+<div class="top"><span class="ref">Received ${esc(ago(l.createdAt))}</span><button class="del" data-ldel>Delete</button></div></article>`).join(''):`<p class="empty">${leads.length?'Nothing here.':'No business enquiries yet.'}</p>`;
+}
+$('lfilters').addEventListener('click',e=>{const c=e.target.closest('[data-f]');if(c){leadFilter=c.dataset.f;renderLeads();}});
+$('leads').addEventListener('click',async e=>{const card=e.target.closest('.card');if(!card)return;const id=card.dataset.id;
+ try{const s_=e.target.closest('[data-ls]');
+  if(s_){const {lead}=await api('/api/leads?id='+id,{method:'PATCH',body:JSON.stringify({status:s_.dataset.ls})});leads=leads.map(l=>l.id===id?lead:l);toast(`${lead.company}: ${LSTAT[lead.status]}`);renderLeads();loadLeads();}
+  if(e.target.closest('[data-ldel]')&&confirm('Delete this enquiry?')){await api('/api/leads?id='+id,{method:'DELETE'});leads=leads.filter(l=>l.id!==id);renderLeads();}
+ }catch(err){toast(err.message);}});
+$('leads').addEventListener('change',async e=>{const i=e.target.closest('[data-lf]');if(!i)return;const id=i.closest('.card').dataset.id;try{await api('/api/leads?id='+id,{method:'PATCH',body:JSON.stringify({adminNote:i.value})});toast('Saved');}catch(err){toast(err.message);}});
+
+// ---------- promo codes ----------
+async function loadPromos(){try{promoList=(await api('/api/promos')).promos;renderPromos();}catch(err){toast(err.message);}}
+function renderPromos(){
+ const site=location.origin;
+ $('promos').innerHTML=promoList.length?promoList.map(p=>{const expired=p.expires&&p.expires<today();const full=p.maxUses&&p.used>=p.maxUses;const live=p.active&&!expired&&!full;
+  const off=bookingsWithPromo(p.code);
+  return `<article class="card pcard" data-s="${live?'confirmed':'done'}" data-code="${esc(p.code)}">
+<div class="top"><div class="who"><span class="big">${esc(p.code)}</span><span>${p.type==='percent'?p.value+'% off':cedi(p.value)+' off'}${p.note?' · '+esc(p.note):''}</span></div><span class="pill ${live?'confirmed':'done'}">${!p.active?'Paused':expired?'Expired':full?'Used up':'Active'}</span></div>
+<dl class="meta"><div><dt>Used</dt><dd>${p.used}${p.maxUses?' of '+p.maxUses:''} time${p.used===1?'':'s'}</dd></div><div><dt>Expires</dt><dd>${p.expires?esc(dayLabel(p.expires)):'Never'}</dd></div><div><dt>Discount</dt><dd>${cedi(off.disc)} given on ${off.n} booking${off.n===1?'':'s'}</dd></div></dl>
+<div class="acts"><button class="btn out sm" data-pc="copy">Copy link</button><button class="btn out sm" data-pc="toggle">${p.active?'Pause':'Turn on'}</button><button class="btn out sm" data-pc="edit">Edit</button></div>
+<div class="top"><span class="ref">${esc(site)}/?promo=${esc(p.code)}</span><button class="del" data-pc="del">Delete</button></div></article>`;}).join(''):'<p class="empty">No promo codes yet.</p>';
+}
+function bookingsWithPromo(code){const bs=all.filter(b=>b.promo===code&&b.status!=='cancelled');return {n:bs.length,disc:bs.reduce((t,b)=>t+(b.promoOff||0),0)};}
+$('pf').addEventListener('submit',async e=>{e.preventDefault();$('perr').textContent='';
+ try{await api('/api/promos',{method:'POST',body:JSON.stringify({code:$('pcode').value,type:$('ptype').value,value:$('pval').value,maxUses:$('pmax').value,expires:$('pexp').value,note:$('pnote').value,active:true})});
+  toast('Code saved');$('pf').reset();$('pmax').value=0;loadPromos();}catch(err){$('perr').textContent=err.message;}});
+$('promos').addEventListener('click',async e=>{const b=e.target.closest('[data-pc]');if(!b)return;const code=b.closest('.card').dataset.code;const p=promoList.find(x=>x.code===code);
+ try{
+  if(b.dataset.pc==='copy'){const link=`${location.origin}/?promo=${code}#book`;try{await navigator.clipboard.writeText(link);toast('Link copied');}catch(_){prompt('Copy this link',link);}}
+  if(b.dataset.pc==='toggle'){await api('/api/promos',{method:'POST',body:JSON.stringify({...p,active:!p.active})});loadPromos();}
+  if(b.dataset.pc==='edit'){$('pcode').value=p.code;$('ptype').value=p.type;$('pval').value=p.value;$('pmax').value=p.maxUses;$('pexp').value=p.expires;$('pnote').value=p.note;$('pf').scrollIntoView({behavior:'smooth'});$('pval').focus();}
+  if(b.dataset.pc==='del'&&confirm(`Delete code ${code}?`)){await api('/api/promos?code='+encodeURIComponent(code),{method:'DELETE'});loadPromos();}
+ }catch(err){toast(err.message);}});
+
+// ---------- reports ----------
+const PERIODS=[['week','This week'],['lastweek','Last week'],['month','This month'],['lastmonth','Last month'],['90','Last 90 days']];
+function periodRange(k){
+ const t=new Date();t.setHours(0,0,0,0);const d=x=>iso(x);
+ const mon=new Date(t);mon.setDate(t.getDate()-((t.getDay()+6)%7));
+ if(k==='week'){const e=new Date(mon);e.setDate(mon.getDate()+6);return [d(mon),d(e),7];}
+ if(k==='lastweek'){const s_=new Date(mon);s_.setDate(mon.getDate()-7);const e=new Date(mon);e.setDate(mon.getDate()-1);return [d(s_),d(e),7];}
+ if(k==='month'){const s_=new Date(t.getFullYear(),t.getMonth(),1),e=new Date(t.getFullYear(),t.getMonth()+1,0);return [d(s_),d(e),e.getDate()];}
+ if(k==='lastmonth'){const s_=new Date(t.getFullYear(),t.getMonth()-1,1),e=new Date(t.getFullYear(),t.getMonth(),0);return [d(s_),d(e),e.getDate()];}
+ const s_=new Date(t);s_.setDate(t.getDate()-89);return [d(s_),d(t),90];
+}
+function stats(from,to){
+ const inP=all.filter(b=>b.day>=from&&b.day<=to);
+ const live=inP.filter(b=>b.status!=='cancelled'),done=inP.filter(b=>b.status==='done');
+ const rev=done.reduce((t,b)=>t+(+b.price||0),0);
+ return {inP,live,done,cancelled:inP.filter(b=>b.status==='cancelled'),rev,pending:live.filter(b=>b.status!=='done').reduce((t,b)=>t+(+b.price||0),0)};
+}
+function bars(title,entries,fmt=x=>x){const max=Math.max(1,...entries.map(e=>e[1]));return `<div class="rcard"><h3>${title}</h3>${entries.length?entries.map(([k,v,extra])=>`<div class="rrow"><span>${esc(k)}</span><span class="bar2"><i style="width:${Math.round(v/max*100)}%"></i></span><span>${fmt(v)}${extra?' · '+extra:''}</span></div>`).join(''):'<p class="hint">Nothing yet.</p>'}</div>`;}
+function cmp(a,b,money){if(!b)return'';const pct=Math.round((a-b)/b*100);return `<span class="cmp ${pct>=0?'up':'down'}">${pct>=0?'▲':'▼'} ${Math.abs(pct)}% vs previous</span>`;}
+function renderReport(){
+ $('rper').innerHTML=PERIODS.map(([k,t])=>`<button type="button" class="chip" data-p="${k}" aria-pressed="${k===period}">${t}</button>`).join('');
+ const [from,to,len]=periodRange(period);
+ const pf=addDays(from,-len),pt=addDays(from,-1);
+ const S=stats(from,to),P=stats(pf,pt);
+ const count=(arr,f)=>{const m=new Map();for(const b of arr)for(const k of [].concat(f(b)))if(k)m.set(k,(m.get(k)||0)+1);return [...m].sort((a,b)=>b[1]-a[1]);};
+ // customers: first booking ever per phone
+ const first=new Map();for(const b of [...all].filter(b=>b.status!=='cancelled').sort((a,b)=>a.day.localeCompare(b.day)))if(!first.has(waNum(b.phone)))first.set(waNum(b.phone),b.day);
+ const custs=new Set(S.live.map(b=>waNum(b.phone)));const newC=[...custs].filter(c=>first.get(c)>=from).length;
+ const exRev=S.done.reduce((t,b)=>t+(b.addons||[]).reduce((x,a)=>x+a.price,0),0);
+ const promoUse=count(S.live,b=>b.promo||null).map(([k,v])=>[k,v,cedi(S.live.filter(b=>b.promo===k).reduce((t,b)=>t+(b.promoOff||0),0))+' off']);
+ const WDn=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+ const byWd=WDn.map((n,i)=>[n,S.live.filter(b=>{const[y,m,d]=b.day.split('-').map(Number);return (new Date(y,m-1,d).getDay()+6)%7===i;}).length]);
+ const leadsP=leads.filter(l=>l.createdAt.slice(0,10)>=from&&l.createdAt.slice(0,10)<=to);
+ $('report').innerHTML=`<p class="hint">${esc(dayLabel(from))} – ${esc(dayLabel(to))}, by wash day. Money counts washes marked done.</p>
+<div class="stats" style="margin-top:12px">
+<div class="stat hl"><b>${cedi(S.rev)}</b><span>Earned (done)</span>${cmp(S.rev,P.rev)}</div>
+<div class="stat"><b>${S.done.length}</b><span>Washes done</span>${cmp(S.done.length,P.done.length)}</div>
+<div class="stat"><b>${S.done.length?cedi(Math.round(S.rev/S.done.length)):'–'}</b><span>Average per wash</span></div>
+<div class="stat"><b>${cedi(S.pending)}</b><span>Still to come (booked)</span></div>
+<div class="stat"><b>${S.live.length}</b><span>Bookings</span>${cmp(S.live.length,P.live.length)}</div>
+<div class="stat"><b>${S.cancelled.length}</b><span>Cancelled${S.inP.length?' ('+Math.round(S.cancelled.length/S.inP.length*100)+'%)':''}</span></div>
+<div class="stat"><b>${custs.size}</b><span>Customers · ${newC} new, ${custs.size-newC} returning</span></div>
+<div class="stat"><b>${cedi(exRev)}</b><span>From extras (done)</span></div>
+</div>
+<div class="rgrid">
+${bars('Packages',count(S.live,b=>b.package))}
+${bars('Vehicles',count(S.live,b=>b.vehicle))}
+${bars('Busiest days',byWd)}
+${bars('Time slots',SLOT_ORDER.map(n=>[n,S.live.filter(b=>b.slot.startsWith(n)).length]))}
+${bars('Extras',count(S.live,b=>(b.addons||[]).map(a=>a.name)))}
+${bars('Promo codes',promoUse)}
+${bars('Business enquiries',[['Received',leadsP.length],['Won',leadsP.filter(l=>l.status==='won').length]])}
+</div>`;
+}
+$('rper').addEventListener('click',e=>{const c=e.target.closest('[data-p]');if(c){period=c.dataset.p;renderReport();}});
 
 $('filters').addEventListener('click',e=>{const c=e.target.closest('[data-f]');if(!c)return;filter=c.dataset.f;render();});
 $('q').addEventListener('input',()=>render());
@@ -352,9 +578,9 @@ $('out-list').addEventListener('change',async e=>{
 });
 
 $('csv').addEventListener('click',()=>{
- const cols=['ref','status','day','slot','name','phone','package','vehicle','place','address','landmark','gps','lat','lng','notes','price','adminNote','createdAt'];
+ const cols=['ref','status','day','slot','name','phone','package','vehicle','extras','promo','promoOff','travel','loyalty','quote','price','place','address','km','landmark','gps','lat','lng','notes','adminNote','createdAt'];
  const cell=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
- const csv=[cols.join(','),...all.map(b=>cols.map(c=>cell(b[c])).join(','))].join('\n');
+ const csv=[cols.join(','),...all.map(b=>cols.map(c=>cell(c==='extras'?(b.addons||[]).map(a=>a.name).join('; '):b[c])).join(','))].join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download=`doorstep-bookings-${today()}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('app').style.display==='block')load();});

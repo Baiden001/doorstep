@@ -9,6 +9,10 @@
 <meta property="og:description" content="The car wash that comes to you. Book in minutes on WhatsApp.">
 <meta property="og:image" content="hero.jpg">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-title" content="DoorStep">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Krona+One&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -21,6 +25,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0e10);--ink:light-dark(#111111,#f2f4f6);--mute:light-dark(#5a6270,#a9b2bd);--line:light-dark(#e6e9ed,#24292e);--panel:light-dark(#f2f6f8,#14181b);--car:light-dark(#111111,#eef1f4);--glass:light-dark(#3b434b,#8d99a6);--rim:light-dark(#2a3036,#b9c2cc);--foam:light-dark(#ffffff,#dff7fb);--fs:light-dark(#cdd7de,#6b7682);--teal:light-dark(#0A7F8F,#22D3EE);--aqua:#22D3EE}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:300 17px/1.6 'Outfit',system-ui,sans-serif;overflow-x:clip}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important}}
@@ -91,8 +96,22 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px
 .slot[aria-checked=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}.slot[aria-checked=true] small,.slot[aria-checked=true] i{color:inherit}
 .slot:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-through}.slot:disabled i{color:var(--mute);text-decoration:none}
 .day:focus-visible,.slot:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
-.quote{display:flex;justify-content:space-between;align-items:baseline;gap:12px;background:var(--panel);border-radius:14px;padding:14px 18px}
-.quote span{color:var(--mute);font-size:15px}.quote b{font:400 22px 'Krona One',sans-serif}
+.quote{display:grid;gap:6px;background:var(--panel);border-radius:14px;padding:14px 18px}
+.ql{display:grid;gap:4px;font-size:15px;color:var(--mute)}.ql div{display:flex;justify-content:space-between;gap:12px}.ql .off{color:var(--teal);font-weight:500}
+.qtot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid var(--line);padding-top:8px}.qtot span{font-weight:500}.qtot b{font:400 22px 'Krona One',sans-serif}
+.opt{font-weight:300;color:var(--mute);font-size:14px;margin-left:6px}
+.chip.x span{gap:8px}.chip.x small{color:var(--mute);font-size:13px}.chip.x input:checked+span small{color:inherit;opacity:.8}
+.linkbtn{background:none;border:0;padding:6px 0;color:var(--teal);font:500 15px 'Outfit',sans-serif;text-decoration:underline;cursor:pointer}
+.promorow{display:flex;gap:8px;margin-top:6px}.promorow input{text-transform:uppercase;max-width:220px}.promorow .btn{min-height:50px}
+.promomsg{font-size:14px;margin-top:4px}.promomsg.ok{color:var(--teal);font-weight:500}.promomsg.bad{color:#d23b2e}
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;background:var(--panel);border-radius:14px;padding:10px 16px;font-size:15px}
+.areamsg{font-size:14px;color:var(--teal);font-weight:500}.areamsg.bad{color:#d23b2e}
+.loyal{display:flex;gap:6px;margin-top:8px}.loyal i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--teal)}.loyal i.on{background:var(--teal)}.loyal i.free{border-style:dashed}
+.biz{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(28px,5vw,72px);align-items:start}
+@media(max-width:880px){.biz{grid-template-columns:minmax(0,1fr)}}
+.ticks{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:10px}.ticks li::before{content:"✓";color:var(--teal);font-weight:600;margin-right:10px}
+.okline{color:var(--teal);font-weight:500}
+#business .slip{background:var(--panel);border-color:transparent}
 /* booking */
 .book{background:var(--panel)}
 .book .wrap{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(28px,5vw,72px);align-items:start}
@@ -179,7 +198,7 @@ footer a{color:var(--ink);font-weight:500;white-space:nowrap}
 <nav aria-label="Main">
 <div class="wrap">
 <a class="logo" href="#top"><svg width="48" height="24" aria-hidden="true"><use href="#mark"/></svg><b>DOORSTEP <span>SHINE</span></b></a>
-<div class="links"><a href="#packages">Packages</a><a href="#book">How it works</a><a href="#book" class="btn">Book a wash</a></div>
+<div class="links"><a href="#packages">Packages</a><a href="#book">How it works</a><a href="#business">Businesses</a><a href="#book" class="btn">Book a wash</a></div>
 </div>
 </nav>
 
@@ -225,9 +244,14 @@ footer a{color:var(--ink);font-weight:500;white-space:nowrap}
 <div class="direct"><span>Or call / WhatsApp</span><a href="tel:+233558387768">055 838 7768</a></div>
 </div>
 <form class="slip" id="f" novalidate>
+<div class="welcome" id="welcome" hidden><span>Welcome back, <b id="wname"></b>. We've filled in your details.</span><button type="button" class="linkbtn" id="forget">Not you?</button></div>
 <fieldset><legend>Package</legend><div class="chips" id="pkc"></div></fieldset>
 <fieldset><legend>Vehicle</legend><div class="chips" id="veh"></div></fieldset>
-<div class="quote" id="quote" hidden><span id="qt"></span><b id="qp"></b></div>
+<fieldset id="exf" hidden><legend>Extras <small class="opt">Optional</small></legend><div class="chips" id="extras"></div></fieldset>
+<div class="quote" id="quote" hidden><div class="ql" id="ql"></div><div class="qtot"><span>Total</span><b id="qp"></b></div></div>
+<div class="promo"><button type="button" class="linkbtn" id="promoBtn" aria-expanded="false" aria-controls="promoRow">Have a promo code?</button>
+<div class="promorow" id="promoRow" hidden><input id="promo" placeholder="Promo code" autocapitalize="characters" autocomplete="off" aria-label="Promo code"><button type="button" class="btn out" id="promoApply">Apply</button></div>
+<p class="promomsg" id="promoMsg" aria-live="polite"></p></div>
 <fieldset><legend>Day</legend><div class="days" id="days" role="radiogroup" aria-label="Day"></div><input type="hidden" id="dt"></fieldset>
 <fieldset><legend>Time</legend><div class="chips slots" id="slots" role="radiogroup" aria-label="Time"></div><input type="hidden" id="tm"><p class="hint" id="slotHint"></p></fieldset>
 <div class="row">
@@ -249,7 +273,7 @@ footer a{color:var(--ink);font-weight:500;white-space:nowrap}
 <svg class="cpin" width="40" height="52" viewBox="0 0 40 52" aria-hidden="true"><path d="M20 50s16-15 16-29A16 16 0 0 0 4 21c0 14 16 29 16 29z" fill="#111" stroke="#fff" stroke-width="2.5"/><circle cx="20" cy="20" r="6" fill="#22D3EE"/></svg>
 <p class="maptip">Move the map to put the pin on your car</p>
 </div>
-<div class="picked"><span>Pin location</span><b id="addr">Move the map to set your location</b></div>
+<div class="picked"><span>Pin location</span><b id="addr">Move the map to set your location</b><span class="areamsg" id="areamsg"></span></div>
 <input type="hidden" id="loc">
 <div class="row">
 <label>Landmark or directions <small>Gate colour, house number…</small><input id="lm"></label>
@@ -258,6 +282,7 @@ footer a{color:var(--ink);font-weight:500;white-space:nowrap}
 </fieldset>
 <label>Anything else? <small>Optional</small><textarea id="nt"></textarea></label>
 <p class="err" id="err" role="alert"></p>
+<label class="tick"><input type="checkbox" id="remember" checked><span>Remember my details on this phone for next time</span></label>
 <label class="hp" aria-hidden="true">Website<input id="hp" name="website" tabindex="-1" autocomplete="off"></label>
 <button class="btn go" type="submit" id="go">Book my wash</button>
 <div class="done" id="done" aria-live="polite">
@@ -266,6 +291,28 @@ footer a{color:var(--ink);font-weight:500;white-space:nowrap}
 <div class="acts"><a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn out" type="button" id="cp">Copy message</button><button class="btn out" type="button" id="again" hidden>Make another booking</button></div>
 <p class="note" id="dn" style="margin:0"></p>
 </div>
+</form>
+</div>
+</section>
+
+<section class="band" id="business">
+<div class="wrap biz">
+<div class="side">
+<h2>For businesses and fleets</h2>
+<p>Office car parks, company fleets, dealerships and rental companies. We wash several cars on site, on a schedule that suits you.</p>
+<ul class="ticks"><li>We come to your premises</li><li>One-off, weekly or monthly visits</li><li>Volume pricing and one monthly invoice</li></ul>
+</div>
+<form class="slip" id="bf" novalidate>
+<div class="row"><label>Company<input id="bco" autocomplete="organization" required></label><label>Your name<input id="bct" autocomplete="name" required></label></div>
+<div class="row"><label>Phone number<input id="bph" type="tel" autocomplete="tel" inputmode="tel" required></label><label>Email <small>Optional</small><input id="bem" type="email" autocomplete="email"></label></div>
+<div class="row"><label>How many cars?<input id="bcars" type="number" min="1" max="1000" inputmode="numeric" required></label>
+<label>How often?<select id="bfreq"><option>One-off</option><option selected>Weekly</option><option>Every two weeks</option><option>Monthly</option></select></label></div>
+<label>Where are the cars?<input id="bloc" placeholder="Area, street, building" required></label>
+<label>Anything else? <small>Optional</small><textarea id="bnt" placeholder="Types of vehicles, best days, parking access…"></textarea></label>
+<label class="hp" aria-hidden="true">Website<input id="bhp" tabindex="-1" autocomplete="off"></label>
+<p class="err" id="berr" role="alert"></p>
+<button class="btn go" type="submit" id="bgo">Request a quote</button>
+<p class="okline" id="bok" hidden aria-live="polite"></p>
 </form>
 </div>
 </section>
@@ -285,7 +332,7 @@ footer a{color:var(--ink);font-weight:500;white-space:nowrap}
 <h2 id="ph-t">Privacy policy</h2><p>Last updated 3 December 2026</p>
 <h3>Who we are</h3><p>DoorStep Shine is a mobile car wash. You can reach us on 055 838 7768 by phone or WhatsApp.</p>
 <h3>What we collect</h3><ul><li>Your name and phone number.</li><li>Where your car will be: the pin you set on the map (its coordinates and nearest address), any landmark or directions, and a GhanaPost GPS address if you add one.</li><li>Your vehicle type, chosen package, preferred day and time, and any notes.</li><li>Messages you send us on WhatsApp or by phone.</li></ul>
-<h3>How this website handles your details</h3><p>When you tap Book, the details in the form, including your map pin, are sent to our booking system so we can see and manage your booking. They are stored securely and only DoorStep Shine staff can see them. You can also choose to send the same details to us on WhatsApp. If you use "Use my current location", your browser asks your permission first, and your position is used only to place the pin. The map is provided by OpenStreetMap, and place searches and address lookups are sent to OpenStreetMap's Nominatim service. The site loads its fonts from Google, and the site's host may record standard technical data such as your IP address.</p>
+<h3>How this website handles your details</h3><p>When you tap Book, the details in the form, including your map pin, are sent to our booking system so we can see and manage your booking. They are stored securely and only DoorStep Shine staff can see them. You can also choose to send the same details to us on WhatsApp. If you tick "Remember my details on this phone", your name, phone number, vehicle and location are saved only in your browser on that device so the form is filled in next time; tap "Not you?" to clear them. Business enquiries sent through the "For businesses and fleets" form are stored the same way as bookings. If you use "Use my current location", your browser asks your permission first, and your position is used only to place the pin. The map is provided by OpenStreetMap, and place searches and address lookups are sent to OpenStreetMap's Nominatim service. The site loads its fonts from Google, and the site's host may record standard technical data such as your IP address.</p>
 <h3>How we use your details</h3><ul><li>To confirm and carry out your booking and find your car.</li><li>To contact you about your booking, including changes or delays.</li><li>To keep basic records of the work we do.</li></ul><p>We only send you offers if you agree to receive them.</p>
 <h3>Sharing</h3><p>We do not sell your details. We share them only with the team members doing your wash, or where the law requires it. Messages sent on WhatsApp are also handled under WhatsApp's own privacy policy.</p>
 <h3>How long we keep them</h3><p>We keep booking details for as long as we need them to provide the service and keep proper records, then delete them.</p>
@@ -297,7 +344,7 @@ footer a{color:var(--ink);font-weight:500;white-space:nowrap}
 <h2 id="tm-t">Terms and conditions</h2><p>Last updated 3 December 2026</p>
 <h3>Bookings</h3><p>Sending a booking message is a request. Your booking is confirmed only when we reply to confirm the day, time and price.</p>
 <h3>Prices and payment</h3><p>Launch prices apply for a limited time and may change after that. The price for your wash is the one we confirm when we accept your booking. We will tell you how and when to pay when we confirm.</p>
-<h3>Location and access</h3><p>Please set the map pin accurately, add any directions we need, and and make sure we can safely reach and work around the vehicle at the agreed time. If we cannot reach the car or the location is unsafe, we may need to reschedule.</p>
+<h3>Location and access</h3><p>Please set the map pin accurately, add any directions we need, and make sure we can safely reach and work around the vehicle at the agreed time. If we cannot reach the car or the location is unsafe, we may need to reschedule.</p>
 <h3>Changes and cancellations</h3><p>If you need to change or cancel, let us know as early as possible. We may reschedule because of bad weather, safety concerns or other reasons outside our control, and we will contact you if we do.</p>
 <h3>Your vehicle</h3><ul><li>Please remove valuables and personal items before we start.</li><li>Tell us about any existing damage, loose parts or areas to avoid.</li><li>We take reasonable care with every vehicle. If you are unhappy with the result or notice a problem, tell us as soon as possible, ideally before we leave, so we can look at it.</li></ul>
 <h3>Liability</h3><p>We are responsible for loss or damage we cause through our own fault, to the extent the law allows. We are not responsible for existing damage or wear, or for items left in the vehicle.</p>
@@ -315,12 +362,14 @@ const PK=[
 const VEH=['Saloon / hatchback','SUV / 4x4','Pickup / van'];
 const PLC=['Home','Office','Other'];
 const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SLOTS=[{l:'Morning (8am – 11am)',n:'Morning',h:'8am – 11am',start:8},{l:'Midday (11am – 2pm)',n:'Midday',h:'11am – 2pm',start:11},{l:'Afternoon (2pm – 5pm)',n:'Afternoon',h:'2pm – 5pm',start:14}];
 const SHORT={'Saloon / hatchback':'Saloon','SUV / 4x4':'SUV','Pickup / van':'Pickup'};
 const cedi=n=>'GH₵'+Number(n).toLocaleString('en-GB',{maximumFractionDigits:2});
 const isoD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const nice=v=>{const[y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});};
-let prices=null,avail=null;
+let prices=null,avail=null,addons=[],area=null,loyaltyEvery=0,promoObj=null,lastPrice=null;
+const ordinal=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
 const checked=n=>(document.querySelector(`input[name=${n}]:checked`)||{}).value;
 
 function renderPackages(){
@@ -328,11 +377,38 @@ function renderPackages(){
   return `<div class="pr"><div class="nm"><h3>${p.n}</h3><small>${p.t}</small>${from!=null?`<p class="from">from<b>${cedi(from)}</b></p>`:''}</div><div class="feat"><ul>${p.i.map(x=>`<li>${x}</li>`).join('')}</ul>${pr?`<div class="pz">${VEH.map(v=>`<span>${SHORT[v]} <b>${cedi(pr[v])}</b></span>`).join('')}</div>`:''}</div><a class="btn${p.pop?'':' out'}" href="#book" data-k="${k}">Book</a></div>`;}).join('');
  if(prices)$('pkhead').textContent='Every wash is done at your location. Launch prices, for a limited time.';
 }
+function kmAway(){if(!area||!touched)return null;const R=6371,r=x=>x*Math.PI/180,dLa=r(pos.lat-area.lat),dLn=r(pos.lng-area.lng);const h=Math.sin(dLa/2)**2+Math.cos(r(area.lat))*Math.cos(r(pos.lat))*Math.sin(dLn/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+// Same sums as the server (api/_lib/catalog.js priceBooking); the server's answer is final.
+function calcPrice(){
+ const pk=checked('pk'),veh=checked('veh');if(!prices||!prices[pk])return null;
+ const base=prices[pk][veh];
+ const ex=addons.filter(a=>a.price!=null&&document.querySelector(`input[name=ex][value="${a.id}"]`)?.checked);
+ const exT=ex.reduce((t,a)=>t+a.price,0);
+ const km=kmAway();const travel=area&&km!=null&&km>area.freeKm&&km<=area.maxKm?area.travelFee:0;
+ const disc=base+exT;let off=0;
+ if(promoObj)off=promoObj.type==='percent'?Math.round(disc*promoObj.value)/100:Math.min(disc,promoObj.value);
+ return {pk,veh,base,ex,travel,km,off,total:Math.max(0,Math.round((base+exT+travel-off)*100)/100)};
+}
 function updateQuote(){
- const pk=checked('pk'),veh=checked('veh'),n=prices&&prices[pk]?prices[pk][veh]:null;
- $('quote').hidden=n==null;
- if(n!=null){$('qt').textContent=`${pk} · ${SHORT[veh]}`;$('qp').textContent=cedi(n);}
- if(!$('go').disabled)$('go').textContent='Book my wash'+(n!=null?' · '+cedi(n):'');
+ const q=calcPrice();lastPrice=q;
+ $('quote').hidden=!q;
+ if(q){
+  $('ql').innerHTML=`<div><span>${esc(q.pk)} · ${SHORT[q.veh]}</span><span>${cedi(q.base)}</span></div>`+q.ex.map(a=>`<div><span>${esc(a.name)}</span><span>${cedi(a.price)}</span></div>`).join('')+(q.travel?`<div><span>Travel (${Math.round(q.km)} km away)</span><span>${cedi(q.travel)}</span></div>`:'')+(q.off?`<div class="off"><span>Promo ${esc(promoObj.code)}</span><span>−${cedi(q.off)}</span></div>`:'');
+  $('qp').textContent=cedi(q.total);
+ }
+ if(!$('go').disabled)$('go').textContent='Book my wash'+(q?' · '+cedi(q.total):'');
+ updateArea();
+}
+function renderExtras(){
+ const was=new Set([...document.querySelectorAll('input[name=ex]:checked')].map(i=>i.value));
+ $('exf').hidden=!addons.length;
+ $('extras').innerHTML=addons.map(a=>`<label class="chip x"><input type="checkbox" name="ex" value="${esc(a.id)}"${was.has(a.id)?' checked':''}><span>${esc(a.name)}${a.price!=null?`<small>+${cedi(a.price)}</small>`:''}</span></label>`).join('');
+}
+function updateArea(){
+ const el=$('areamsg');if(!el)return;const km=kmAway();
+ if(km==null){el.textContent='';el.classList.remove('bad');return;}
+ if(km>area.maxKm){el.textContent=`About ${Math.round(km)} km away: outside our area for now. Please call or WhatsApp us.`;el.classList.add('bad');}
+ else{el.classList.remove('bad');el.textContent=km>area.freeKm?`About ${Math.round(km)} km away: travel fee ${cedi(area.travelFee)}`:`Inside our area${area.name?' ('+esc(area.name)+')':''}`;}
 }
 // Days for the picker: from the server when available, otherwise the next 14 days with every slot open.
 function localDays(){const out=[];const now=new Date();for(let i=0;i<=14;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);const date=isoD(d);out.push({date,closed:false,slots:SLOTS.map(s=>{const past=i===0&&now.getHours()>=s.start;return{left:past?0:99,past};})});}return out;}
@@ -360,15 +436,33 @@ $('slots').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b|
 for(const g of ['days','slots'])$(g).addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const items=[...$(g).querySelectorAll('button:not(:disabled)')];const i=items.indexOf(document.activeElement);if(i<0)return;const n=items[(i+(e.key==='ArrowRight'?1:-1)+items.length)%items.length];n.focus();n.click();e.preventDefault();});
 
 async function loadSettings(){
- try{const r=await fetch('/api/settings',{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();prices=j.prices;avail=j.availability;}catch(_){/* site still works without the server */}
- renderPackages();renderDays();updateQuote();
+ try{const r=await fetch('/api/settings',{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();prices=j.prices;avail=j.availability;addons=j.addons||[];area=j.area;loyaltyEvery=j.loyaltyEvery||0;}catch(_){/* site still works without the server */}
+ renderPackages();renderDays();renderExtras();drawArea();updateQuote();
 }
+let areaLayer=null;
+function drawArea(){if(typeof map==='undefined'||!window.L)return;if(areaLayer){areaLayer.remove();areaLayer=null;}if(!area)return;areaLayer=L.circle([area.lat,area.lng],{radius:area.maxKm*1000,color:'#0A7F8F',weight:1.5,dashArray:'6 6',fillColor:'#22D3EE',fillOpacity:.05,interactive:false}).addTo(map);}
 
 $('pkc').innerHTML=PK.map(p=>`<label class="chip"><input type="radio" name="pk" value="${p.n}"${p.pop?' checked':''}><span>${p.n}</span></label>`).join('');
 $('veh').innerHTML=VEH.map((v,k)=>`<label class="chip"><input type="radio" name="veh" value="${v}"${k===0?' checked':''}><span>${v}</span></label>`).join('');
 $('plc').innerHTML=PLC.map((v,k)=>`<label class="chip"><input type="radio" name="plc" value="${v}"${k===0?' checked':''}><span>${v}</span></label>`).join('');
 $('pk').addEventListener('click',e=>{const a=e.target.closest('a[data-k]');if(!a)return;const r=document.querySelectorAll('input[name=pk]')[+a.dataset.k];if(r){r.checked=true;updateQuote();}});
-$('pkc').addEventListener('change',updateQuote);$('veh').addEventListener('change',updateQuote);
+$('pkc').addEventListener('change',updateQuote);$('veh').addEventListener('change',updateQuote);$('extras').addEventListener('change',updateQuote);
+// promo code
+$('promoBtn').addEventListener('click',()=>{const r=$('promoRow');r.hidden=!r.hidden;$('promoBtn').setAttribute('aria-expanded',!r.hidden);if(!r.hidden)$('promo').focus();});
+async function applyPromo(){
+ const c=$('promo').value.trim();const m=$('promoMsg');
+ if(!c){promoObj=null;m.textContent='';updateQuote();return;}
+ m.className='promomsg';m.textContent='Checking…';
+ try{const r=await fetch('/api/promos?code='+encodeURIComponent(c));const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||'Could not check the code.');
+  promoObj=j;m.className='promomsg ok';m.textContent=`✓ ${j.code}: ${j.label}`;$('promo').value=j.code;
+ }catch(err){promoObj=null;m.className='promomsg bad';m.textContent=err.message;}
+ updateQuote();
+}
+$('promoApply').addEventListener('click',applyPromo);
+$('promo').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyPromo();}});
+// promo from a link, e.g. doorstepshine.com/?promo=LAUNCH20
+{const pc=new URLSearchParams(location.search).get('promo');if(pc){$('promo').value=pc;$('promoRow').hidden=false;$('promoBtn').setAttribute('aria-expanded','true');applyPromo();}}
 renderPackages();renderDays();updateQuote();loadSettings();
 let msg='';
 $('f').addEventListener('submit',async e=>{
@@ -377,16 +471,20 @@ $('f').addEventListener('submit',async e=>{
  const miss=[['nm','your name'],['ph','your phone number'],['dt','a day'],['tm','a time'],['loc','your location on the map']].filter(([k])=>!v[k]);
  if(miss.length){$('err').textContent='Please add '+miss.map(m=>m[1]).join(', ')+'.';const fk={dt:'days',tm:'slots',loc:'q'}[miss[0][0]];(fk?($(fk).querySelector('button:not(:disabled)')||$(fk)):$(miss[0][0])).focus();$('done').classList.remove('on');return;}
  $('err').textContent='';
- const qn=prices&&prices[v.pk]?prices[v.pk][v.veh]:null;
- const base=`Package: ${v.pk}\nVehicle: ${v.veh}`+(qn!=null?`\nPrice: ${cedi(qn)}`:'')+`\nDay: ${nice(v.dt)}\nTime: ${v.tm}\nLocation (${v.plc}): ${addrText}\nMap pin: https://www.google.com/maps?q=${pos.lat.toFixed(6)},${pos.lng.toFixed(6)}`+(v.lm?`\nDirections: ${v.lm}`:'')+(v.gps?`\nGhanaPost GPS: ${v.gps}`:'')+`\nName: ${v.nm}\nPhone: ${v.ph}`+(v.nt?`\nNotes: ${v.nt}`:'');
+ const q=calcPrice();
+ if(q&&area&&q.km!=null&&q.km>area.maxKm){$('err').textContent=`Sorry, that location is outside our area for now. Please call or WhatsApp us on 055 838 7768.`;$('q').focus();return;}
+ const exIds=[...document.querySelectorAll('input[name=ex]:checked')].map(i=>i.value);
+ const exNames=addons.filter(a=>exIds.includes(a.id)).map(a=>a.name);
+ let qn=q?q.total:null;
+ const base=`Package: ${v.pk}\nVehicle: ${v.veh}`+(exNames.length?`\nExtras: ${exNames.join(', ')}`:'')+(promoObj?`\nPromo code: ${promoObj.code}`:'')+(qn!=null?`\nPrice: ${cedi(qn)}`:'')+`\nDay: ${nice(v.dt)}\nTime: ${v.tm}\nLocation (${v.plc}): ${addrText}\nMap pin: https://www.google.com/maps?q=${pos.lat.toFixed(6)},${pos.lng.toFixed(6)}`+(v.lm?`\nDirections: ${v.lm}`:'')+(v.gps?`\nGhanaPost GPS: ${v.gps}`:'')+`\nName: ${v.nm}\nPhone: ${v.ph}`+(v.nt?`\nNotes: ${v.nt}`:'');
  const go=$('go');go.disabled=true;go.textContent='Booking…';
- let ref='',failMsg='';
+ let ref='',failMsg='',res=null;
  try{
   const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),15000);
-  const r=await fetch('/api/bookings',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,body:JSON.stringify({package:v.pk,vehicle:v.veh,name:v.nm,phone:v.ph,day:v.dt,slot:v.tm,place:v.plc,address:addrText,lat:pos.lat,lng:pos.lng,landmark:v.lm,gps:v.gps,notes:v.nt,website:$('hp').value})});
+  const r=await fetch('/api/bookings',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,body:JSON.stringify({package:v.pk,vehicle:v.veh,name:v.nm,phone:v.ph,day:v.dt,slot:v.tm,place:v.plc,address:addrText,lat:pos.lat,lng:pos.lng,landmark:v.lm,gps:v.gps,notes:v.nt,addons:exIds,promo:promoObj?promoObj.code:'',website:$('hp').value})});
   clearTimeout(to);
   const j=await r.json().catch(()=>({}));
-  if(r.ok&&j.ref)ref=j.ref;
+  if(r.ok&&j.ref){ref=j.ref;res=j;qn=j.quote;}
   else if((r.status===400||r.status===409)&&j.error){$('err').textContent=j.error;go.disabled=false;updateQuote();if(r.status===409){await loadSettings();$('slots').scrollIntoView({block:'center',behavior:'smooth'});}return;}
   else failMsg=j.error||'';
  }catch(_){}
@@ -395,7 +493,11 @@ $('f').addEventListener('submit',async e=>{
  if(ref){
   msg=`Hello DoorStep Shine, I just booked a wash on your website.\n\nBooking ref: ${ref}\n`+base;
   $('okt').innerHTML='Booking received. Your reference is <b>'+ref+'</b>';
-  $('oks').textContent=(qn!=null?`Price: ${cedi(qn)}. `:'')+"We'll message you on WhatsApp shortly to confirm.";loadSettings();
+  const L_=res&&res.loyalty;
+  $('oks').innerHTML=(qn!=null?`Total: <b>${cedi(qn)}</b>. `:'')+"We'll message you on WhatsApp shortly to confirm."+
+   (L_&&L_.every?(L_.free?`<br><b>This one's on us:</b> it's your wash number ${L_.count}, so the package is free.`:`<br>Wash ${L_.count % L_.every} of ${L_.every}: your ${ordinal(L_.every)} wash is free.<span class="loyal" aria-hidden="true">${Array.from({length:L_.every},(_,i)=>`<i class="${i<L_.count%L_.every?'on':''}${i===L_.every-1?' free':''}"></i>`).join('')}</span>`):'');
+  msg=msg.replace(/\nPrice: .*/,qn!=null?`\nPrice: ${cedi(qn)}`:'');
+  saveMe(v);loadSettings();
   $('dn').textContent='Want a faster reply? Send your booking on WhatsApp too, then drop your location pin in the chat.';
   d.classList.remove('fail');go.hidden=true;$('again').hidden=false;
  }else{
@@ -423,16 +525,17 @@ const setAddr=t=>{addrText=t;$('addr').textContent=t;$('loc').value=t?'set':'';}
 const reverse=()=>{if(!touched)return;clearTimeout(geoT);geoT=setTimeout(async()=>{
  const c=map.getCenter();pos={lat:c.lat,lng:c.lng};
  const coords=`${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}`;
- setAddr('Finding address… ('+coords+')');
+ $('addr').textContent='Finding address… ('+coords+')';
  try{const r=await fetch(`${NOM}/reverse?format=jsonv2&zoom=18&addressdetails=1&lat=${c.lat}&lon=${c.lng}`,{headers:{'Accept-Language':'en'}});
   const j=await r.json();setAddr(shortAddr(j)||('Pinned at '+coords));}
  catch(_){setAddr('Pinned at '+coords);}
 },700);};
 map.on('dragstart zoomstart',()=>{touched=true;});
 map.on('movestart',()=>{wrapEl.classList.add('moving');document.querySelector('.maptip').style.display='none';});
-map.on('moveend',()=>{wrapEl.classList.remove('moving');reverse();});
+map.on('moveend',()=>{wrapEl.classList.remove('moving');if(touched){const c=map.getCenter();pos={lat:c.lat,lng:c.lng};
+ // the pin counts straight away; the street name follows when the lookup returns
+ addrText=`Pinned at ${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}`;$('loc').value='set';updateQuote();}reverse();});
 const showSug=()=>{const ul=$('sug');ul.innerHTML=sugs.map((p,i)=>{const n=p.display_name.split(',');return `<li role="option" id="sg${i}" aria-selected="${i===sel}" data-i="${i}"><b>${esc(n[0])}</b><span>${esc(n.slice(1,4).join(',').trim())}</span></li>`;}).join('');ul.classList.toggle('on',sugs.length>0);$('q').setAttribute('aria-expanded',sugs.length>0);};
-const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pick=i=>{const p=sugs[i];if(!p)return;touched=true;map.setView([+p.lat,+p.lon],17);$('q').value=p.display_name.split(',')[0];sugs=[];sel=-1;showSug();};
 $('q').addEventListener('input',()=>{clearTimeout(srchT);const q=$('q').value.trim();if(q.length<3){sugs=[];showSug();return;}
  srchT=setTimeout(async()=>{try{const r=await fetch(`${NOM}/search?format=jsonv2&limit=6&countrycodes=gh&q=${encodeURIComponent(q)}`,{headers:{'Accept-Language':'en'}});sugs=await r.json();sel=-1;showSug();}catch(_){sugs=[];showSug();}},600);});
@@ -446,6 +549,30 @@ $('me').addEventListener('click',()=>{
   ()=>{$('me').lastChild.textContent='Use my current location';$('addr').textContent='Location permission was blocked. Search or move the map instead.';},{enableHighAccuracy:true,timeout:12000});
 });
 setAddr('');$('addr').textContent='Move the map, search, or use your current location';
+
+// ---------- remember my details (stored only in this browser) ----------
+const ME='ds_me';
+function saveMe(v){try{if(!$('remember').checked){localStorage.removeItem(ME);return;}localStorage.setItem(ME,JSON.stringify({nm:v.nm,ph:v.ph,veh:v.veh,plc:v.plc,lm:v.lm,gps:v.gps,addr:addrText,lat:pos.lat,lng:pos.lng}));}catch(_){}}
+function loadMe(){let m=null;try{m=JSON.parse(localStorage.getItem(ME)||'null');}catch(_){}if(!m||!m.nm)return;
+ $('nm').value=m.nm;$('ph').value=m.ph||'';$('lm').value=m.lm||'';$('gps').value=m.gps||'';
+ for(const [n,val] of [['veh',m.veh],['plc',m.plc]]){const i=document.querySelector(`input[name=${n}][value="${CSS.escape(val||'')}"]`);if(i)i.checked=true;}
+ if(Number.isFinite(m.lat)&&Number.isFinite(m.lng)){touched=true;pos={lat:m.lat,lng:m.lng};map.setView([m.lat,m.lng],17);setAddr(m.addr||`Pinned at ${m.lat.toFixed(5)}, ${m.lng.toFixed(5)}`);document.querySelector('.maptip').style.display='none';}
+ $('wname').textContent=m.nm.split(' ')[0];$('welcome').hidden=false;updateQuote();}
+$('forget').addEventListener('click',()=>{try{localStorage.removeItem(ME);}catch(_){}for(const id of ['nm','ph','lm','gps'])$(id).value='';touched=false;pos={...START};map.setView([START.lat,START.lng],13);setAddr('');$('addr').textContent='Move the map, search, or use your current location';$('welcome').hidden=true;$('remember').checked=false;updateQuote();$('nm').focus();});
+loadMe();
+
+// ---------- business enquiries ----------
+$('bf').addEventListener('submit',async e=>{
+ e.preventDefault();const err=$('berr');err.textContent='';
+ const b={company:$('bco').value.trim(),contact:$('bct').value.trim(),phone:$('bph').value.trim(),email:$('bem').value.trim(),cars:Number($('bcars').value),frequency:$('bfreq').value,location:$('bloc').value.trim(),notes:$('bnt').value.trim(),website:$('bhp').value};
+ const miss=[['bco',b.company,'the company name'],['bct',b.contact,'your name'],['bph',b.phone,'a phone number'],['bcars',b.cars>0,'how many cars'],['bloc',b.location,'where the cars are']].filter(x=>!x[1]);
+ if(miss.length){err.textContent='Please add '+miss.map(x=>x[2]).join(', ')+'.';$(miss[0][0]).focus();return;}
+ const go=$('bgo');go.disabled=true;go.textContent='Sending…';
+ try{const r=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||'Could not send.');
+  go.hidden=true;$('bok').hidden=false;$('bok').textContent=`Thank you, ${b.contact.split(' ')[0]}. We'll call you soon with a quote.`;
+ }catch(x){err.innerHTML=esc(x.message)+' You can also call or WhatsApp <a href="tel:+233558387768">055 838 7768</a>.';go.disabled=false;go.textContent='Request a quote';}
+});
 const route=()=>{const h=location.hash.slice(1);for(const id of ['privacy','terms']){const d=$('d-'+id);const on=h===id;d.classList.toggle('on',on);if(on)d.querySelector('.x').focus();}document.body.style.overflow=(h==='privacy'||h==='terms')?'hidden':'';};
 addEventListener('hashchange',route);route();
 for(const d of document.querySelectorAll('.doc'))d.addEventListener('click',e=>{if(e.target===d)location.hash='book';});

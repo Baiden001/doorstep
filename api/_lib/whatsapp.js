@@ -92,4 +92,20 @@ async function notify(event, booking) {
   }
 }
 
-module.exports = { enabled, notify, toWaNumber, EVENTS };
+// Sends Meta's ready-made "hello_world" template to the owner, to check the connection.
+async function testMessage() {
+  if (!enabled()) throw new Error('WHATSAPP_TOKEN and WHATSAPP_PHONE_ID are not set in Vercel.');
+  const to = toWaNumber(process.env.OWNER_WHATSAPP);
+  if (!to) throw new Error('Set OWNER_WHATSAPP in Vercel to your own number first.');
+  const res = await fetch(`https://graph.facebook.com/${VERSION()}/${PHONE_ID()}/messages`, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + TOKEN(), 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(8000),
+    body: JSON.stringify({ messaging_product: 'whatsapp', to, type: 'template', template: { name: 'hello_world', language: { code: 'en_US' } } })
+  });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(j.error?.message || 'WhatsApp error ' + res.status);
+  return to;
+}
+
+module.exports = { enabled, notify, toWaNumber, EVENTS, testMessage };
